@@ -80,7 +80,7 @@
       discover: "Há um monte de azulejos. A pergunta é: que quadrado se consegue construir?",
       why: "A raiz quadrada desfaz o quadrado. Se a área é 16, o lado é o número que multiplicado por si dá 16.",
       translate: "√16 = 4 porque 4² = 16. A raiz pergunta o lado. O quadrado pergunta a área.",
-      explains: ["Arruma os azulejos até a figura ficar quadrada e conta um lado.", "Experimenta 3×3=9, pequeno. 5×5=25, grande. 4×4=16, certo.", "Se os azulejos não fecham um quadrado inteiro, a raiz não é um número inteiro."] },
+      explains: ["Arruma os azulejos até a figura ficar quadrada e conta um lado.", "Experimenta 3×3=9, pequeno. 5×5=25, grande. 4×4=16, certo.", "Se os azulejos não dão um quadrado inteiro, a raiz não é um número inteiro."] },
     { id: "proporcao", year: 6, title: "Receita dos sumos", lab: "ratio", prereq: ["filas", "fracoes"], strand: "Álgebra · proporção",
       ae: "6.º ano: proporcionalidade direta.",
       discover: "O bar mistura sempre o mesmo: por cada sumo, os mesmos copos de gelo. Se a banda cresce, a mistura cresce no mesmo ritmo.",

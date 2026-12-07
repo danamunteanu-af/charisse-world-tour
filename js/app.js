@@ -527,7 +527,7 @@
     return shell(
       '<section class="hero-intro"><p class="kicker">Sem notas · sem pressa</p>' +
       "<h1>O palco é teu, Charisse.</h1>" +
-      '<p class="lede">Cada conta certa acende um foco. Cada passo pequeno abre uma paragem nova, do 3º ano até ao 8º, e pelas disciplinas deste ano. Não há reprovação. Se a conta não fecha, há uma pista e outra tentativa.</p>' +
+      '<p class="lede">Cada conta certa acende um foco. Cada passo pequeno abre uma paragem nova, do 3º ano até ao 8º, e pelas disciplinas deste ano. Não há reprovação. Se a conta ainda não estiver certa, há uma pista e outra tentativa.</p>' +
       '<div class="grid-2"><div class="card">' + avatar(state.look) +
       "<p>Escolhe a pele e a cor do cabelo. O resto do guarda-roupa abre-se com os fãs.</p>" +
       '<div class="swatches">' + skins.map(function (col, i) {
@@ -673,7 +673,7 @@
       }).join("");
       return '<section class="card" style="margin-bottom:12px"><h3 style="color:' + sub.cor + '">' + esc(sub.nome) + "</h3><p>" + esc(sub.curto) + " · " + done + "/" + steps.length + '</p><div class="pearls">' + list + "</div></section>";
     }).join("");
-    return shell('<section class="screen"><p class="kicker">8º ano · bastidores</p><h2>Entrevistas curtas</h2><p class="lede">Cada paragem tem três perguntas, em linguagem simples. Se falhares, fica uma pista. A paragem acende quando as três fecham, mesmo que precises de ajuda.</p>' + blocks + "</section>");
+    return shell('<section class="screen"><p class="kicker">8º ano · bastidores</p><h2>Entrevistas curtas</h2><p class="lede">Cada paragem tem três perguntas, em linguagem simples. Se falhares, fica uma pista. A paragem acende quando as três estão certas, mesmo que precises de ajuda.</p>' + blocks + "</section>");
   }
   function renderQuiz() {
     var quiz = ui.quiz;

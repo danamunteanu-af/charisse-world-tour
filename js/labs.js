@@ -381,6 +381,21 @@
     return s;
   }
 
+  function rodDone(model) {
+    var again = " Agora monta o mesmo com as tuas regletas.";
+    var id = model.concept;
+    if (id === "juntar") return "Certo! Os comboios estão iguais às maçãs." + again;
+    if (id === "tirar") return "Certo! O comboio está igual às t-shirts que ficaram." + again;
+    if (id === "filas") return "Certo! As regletas estão iguais às filas." + again;
+    if (id === "repartir") return "Certo! As partes estão iguais, uma para cada pessoa." + again;
+    if (id === "decimais") return "Certo! As regletas batem certo com o preço." + again;
+    if (id === "fracoes") return "Certo! As brancas cobrem a fração direitinha." + again;
+    if (id === "proporcao") return "Certo! Os comboios estão iguais aos gelos da receita." + again;
+    if (id === "misterio" || id === "balanca") return "Certo! Os comboios batem certo com a conta." + again;
+    if (id === "area") return "Certo! As filas de regletas estão iguais ao chão." + again;
+    return "Certo! Os comboios batem certo." + again;
+  }
+
   function trainOk(train, target) {
     if (target.rods != null) {
       if (train.length !== target.rods) return false;
@@ -425,7 +440,9 @@
       '<div class="rod-palette">' + RODS.map(function (r) { return rodButton(r.n); }).join("") + "</div>" +
       '<p class="fine">Branco 1, vermelho 2, verde-claro 3, rosa 4, amarelo 5, verde-escuro 6, preto 7, castanho 8, azul 9, laranja 10. Toca uma cor e ela entra no comboio escolhido. Toca uma regleta do comboio para a tirar.</p>' +
       '<div class="rod-mats">' + mats + "</div>" +
-      (matched ? '<div class="good">No ecrã fecha. Faz o mesmo comboio com as tuas regletas em casa.</div>' : "") +
+      (matched
+        ? '<div class="good">' + esc(rodDone(model)) + "</div>"
+        : "<p>Confere: " + (rod.targets.length > 1 ? "os comboios batem certo?" : "o comboio bate certo?") + "</p>") +
       "</div>";
   }
 
@@ -476,7 +493,7 @@
   function success(model, answerText) {
     model.ok = true;
     model.answerText = answerText;
-    model.note = "Isto fecha. " + answerText;
+    model.note = "Certo! " + answerText;
     return { done: true, message: model.note };
   }
 

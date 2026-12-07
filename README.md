@@ -2,7 +2,7 @@
 
 Jogo de aprender no browser. A Charisse é uma estrela em digressão: cada passo acende fãs, looks, canções originais e paragens no mapa do ano.
 
-Não há notas, nem ecrã de falha. Uma resposta que não fecha traz uma pista e outra tentativa.
+Não há notas, nem ecrã de falha. Uma resposta que ainda não está certa traz uma pista e outra tentativa.
 
 ## Abrir
 
