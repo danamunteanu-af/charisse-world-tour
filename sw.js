@@ -59,16 +59,16 @@ self.addEventListener("fetch", function (event) {
   }
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then(function (cached) {
-      if (cached) return cached;
-      return fetch(request).then(function (response) {
+      var network = fetch(request).then(function (response) {
         if (response && response.ok && response.type === "basic") {
           var copy = response.clone();
           caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
         }
         return response;
       }).catch(function () {
-        if (request.mode === "navigate") return caches.match("./index.html");
+        return cached || (request.mode === "navigate" ? caches.match("./index.html") : undefined);
       });
+      return cached || network;
     })
   );
 });
