@@ -1,0 +1,17 @@
+{
+  "name": "A Tour da Charisse",
+  "short_name": "A Tour",
+  "description": "A tour de aprendizagem da Charisse. Depois da primeira visita, funciona sem internet.",
+  "lang": "pt",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#140910",
+  "theme_color": "#140910",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

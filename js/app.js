@@ -1010,6 +1010,21 @@
     }
   });
 
+  function announceOffline() {
+    if (state.offlineSaved) return;
+    state.offlineSaved = true;
+    Store.save(state);
+    ui.toast = "Pronto para usar sem internet.";
+    render();
+  }
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.register("sw.js").then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function () {
+      announceOffline();
+    }).catch(function () {});
+  }
+
   unlockSongs();
   bootHash();
   render();

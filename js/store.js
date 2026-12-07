@@ -42,6 +42,7 @@
       log: [],
       duoBest: null,
       muted: false,
+      offlineSaved: false,
       day: { date: "", math: 0, quizOk: 0, steps: 0, style: 0, bonus: false },
       freshNote: ""
     };
