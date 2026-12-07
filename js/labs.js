@@ -146,7 +146,7 @@
         bits.map(function (p) {
           return '<button type="button" class="piece' + (model.selected === p.id ? " on" : "") + '" data-act="select-piece" data-piece="' + p.id + '">' + p.label + "</button>";
         }).join("") +
-        '</div><small>' + bits.length + "</small></div>";
+        "</div>" + (bits.length && bits.every(function (p) { return String(p.label).length <= 2; }) ? "<small>" + bits.length + "</small>" : "") + "</div>";
     }).join("");
   }
 

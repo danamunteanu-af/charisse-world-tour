@@ -249,8 +249,14 @@ td { padding: 6px 0; border-bottom: 1px solid var(--line); }
 @media (min-width: 700px) { .zones { grid-template-columns: repeat(3, 1fr); } }
 .zone { min-height: 120px; border: 2px dashed rgba(36,16,24,.25); border-radius: 16px; padding: 8px; background: rgba(255,255,255,.45); }
 .pieces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.piece { border: 0; background: white; border-radius: 12px; padding: 8px 10px; font-size: 1.2rem; box-shadow: 0 2px 0 rgba(36,16,24,.12); }
+.piece {
+  border: 0; background: white; color: var(--ink); border-radius: 12px; padding: 8px 10px;
+  font-size: 0.98rem; font-weight: 650; line-height: 1.35; text-align: left; white-space: normal;
+  box-shadow: 0 2px 0 rgba(36,16,24,.12);
+}
 .piece.on { outline: 3px solid #ffc857; }
+button.zone { color: var(--ink); font: inherit; font-weight: 650; text-align: left; width: 100%; }
+button.zone small { color: #6b4458; font-weight: 750; letter-spacing: 0.04em; }
 .grid { display: grid; gap: 4px; margin: 10px 0; }
 .cell { min-height: 28px; border-radius: 6px; border: 1px solid rgba(36,16,24,.15); background: #fff; }
 .cell.on, i.cell.on { background: #ff4f8b; display: block; }

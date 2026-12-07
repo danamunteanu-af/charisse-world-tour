@@ -271,9 +271,13 @@
   function paceHTML(state) {
     var p = pace(state);
     var pct = Math.round(100 * p.done / p.total);
+    var expected = p.frac * p.total;
+    var line = "O 8.º ano cabe até meados de maio. Faltam cerca de " + p.weeks + " semanas. Com cerca de " + p.perWeek + " passos por semana, cada passo fica pequeno.";
+    if (p.done + 1 < expected) line = "Ainda cabe tudo até maio. Os passos são pequenos. Faltam cerca de " + p.weeks + " semanas.";
+    else if (p.done > expected + 1) line = "Vais com folga. Faltam cerca de " + p.weeks + " semanas, e cada passo continua pequeno.";
     return '<div class="card"><p class="kicker">Plano até 15 de maio de 2027</p><h3>' + p.done + " de " + p.total + " passos acesos</h3>" +
       '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
-      '<p>O 8.º ano cabe até meados de maio. Faltam cerca de ' + p.weeks + " semanas. Com cerca de " + p.perWeek + " passos por semana, o caminho fica folgado. Cada passo é pequeno.</p></div>";
+      "<p>" + line + "</p></div>";
   }
   function subjectsHTML(state) {
     var names = { pt: "Português", en: "Inglês", cn: "Ciências Naturais", fq: "Físico-Química", hi: "História", ge: "Geografia" };
