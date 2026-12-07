@@ -173,13 +173,17 @@
       return ms;
     }
     if (id === "formas") {
-      return [
-        item("formas-tri", { sides: 3, name: "triângulo" }),
-        item("formas-quad", { sides: 4, name: "quadrado", equal: true }),
-        item("formas-ret", { sides: 4, name: "retângulo", equal: false }),
-        item("formas-pen", { sides: 5, name: "pentágono" }),
-        item("formas-hex", { sides: 6, name: "hexágono" })
+      var props = [
+        ["triângulo do foco", 3], ["fatia de palco", 3], ["bandeirola", 3], ["esquadro", 3], ["plectro", 3], ["vela triangular", 3],
+        ["azulejo quadrado", 4], ["ecrã do camarim", 4], ["janela do autocarro", 4], ["losango do cartaz", 4], ["rampa em trapézio", 4], ["lenço dobrado", 4], ["capa quadrada", 4],
+        ["distintivo de cinco lados", 5], ["casa desenhada em pentágono", 5], ["medalhão de cinco lados", 5],
+        ["favo de mel", 6], ["lápis visto de frente", 6], ["porca de seis lados", 6], ["floco desenhado", 6],
+        ["adereço de sete lados", 7], ["vitral de sete lados", 7], ["base de sete lados", 7],
+        ["sinal de STOP", 8], ["mesa de oito lados", 8], ["relógio de torre octogonal", 8], ["espelho de oito lados", 8],
+        ["vitral de nove lados", 9], ["marca de nove lados", 9],
+        ["rosácea de dez lados", 10], ["marca de doze lados no chão", 12]
       ];
+      return props.map(function (p, i) { return item("formas-" + i, { sides: p[1], name: p[0] }); });
     }
     if (id === "area") return rangePairs("area", 2, 12, 2, 10, function () { return true; });
     if (id === "decimais") {
@@ -217,13 +221,20 @@
     }
     if (id === "potencias") {
       var pow = [];
-      for (var s = 2; s <= 12; s++) pow.push(item("sq-" + s, { side: s, exp: 2, value: s * s }));
-      for (var c = 2; c <= 6; c++) pow.push(item("cu-" + c, { side: c, exp: 3, value: c * c * c }));
+      function pushPow(side, exp) {
+        var value = 1;
+        for (var e = 0; e < exp; e++) value *= side;
+        pow.push(item("pow-" + side + "-" + exp, { side: side, exp: exp, value: value }));
+      }
+      for (var s2 = 2; s2 <= 16; s2++) pushPow(s2, 2);
+      for (var s3 = 2; s3 <= 10; s3++) pushPow(s3, 3);
+      for (var s4 = 2; s4 <= 6; s4++) pushPow(s4, 4);
+      for (var s5 = 2; s5 <= 4; s5++) pushPow(s5, 5);
       return pow;
     }
     if (id === "raiz") {
       var rs = [];
-      for (var r = 1; r <= 12; r++) rs.push(item("root-" + (r * r), { area: r * r, side: r }));
+      for (var r = 1; r <= 30; r++) rs.push(item("root-" + (r * r), { area: r * r, side: r }));
       return rs;
     }
     if (id === "proporcao") {
@@ -276,8 +287,15 @@
       return eqs;
     }
     if (id === "pitagoras") {
-      var triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]];
-      return triples.map(function (t) { return item("pyth-" + t[0] + "-" + t[1], { a: t[0], b: t[1], c: t[2] }); });
+      var triples = [];
+      for (var pa = 3; pa <= 80; pa++) {
+        for (var pb = pa; pb <= 80; pb++) {
+          var sumSq = pa * pa + pb * pb;
+          var pc = Math.round(Math.sqrt(sumSq));
+          if (pc * pc === sumSq && pc <= 100) triples.push([pa, pb, pc]);
+        }
+      }
+      return triples.slice(0, 40).map(function (t) { return item("pyth-" + t[0] + "-" + t[1], { a: t[0], b: t[1], c: t[2] }); });
     }
     if (id === "funcao") {
       var fn = [];
@@ -292,9 +310,8 @@
     }
     if (id === "probabilidade") {
       var pr = [];
-      for (var gold = 1; gold <= 3; gold++) {
-        for (var parts = 4; parts <= 8; parts++) {
-          if (gold >= parts) continue;
+      for (var parts = 4; parts <= 12; parts++) {
+        for (var gold = 1; gold < parts && gold <= 7; gold++) {
           pr.push(item("prob-" + gold + "-" + parts, { gold: gold, parts: parts }));
         }
       }

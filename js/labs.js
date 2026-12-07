@@ -63,7 +63,9 @@
       m.built = false;
       m.prompt = item.exp === 2
         ? "Constrói um quadrado com lado " + item.side + ". Conta os blocos."
-        : "Um cubo de lado " + item.side + " repete o lado 3 vezes. Quantos blocos?";
+        : item.exp === 3
+          ? "Um cubo de lado " + item.side + " repete o lado 3 vezes. Quantos blocos?"
+          : "O " + item.side + " entra " + item.exp + " vezes como fator. Quantos dá?";
     } else if (concept.lab === "root") {
       m.area = item.area; m.side = item.side;
       m.placed = 0;
@@ -129,6 +131,9 @@
       m.prompt = "2 sumos pedem " + (item.unit * 2) + " gelos. Quantos gelos pedem " + item.next + " sumos?";
     }
     if (item.prompt) m.prompt = item.prompt;
+    if ((concept.lab === "order" || concept.lab === "sort") && m.pieces && root.TourTrack) {
+      m.pieces = root.TourTrack.shuffle(m.pieces);
+    }
     return m;
   }
 
@@ -218,20 +223,23 @@
           return '<button type="button" data-act="money-choice" data-v="' + v + '">' + v + " €</button>";
         }).join("") + "</div>";
     } else if (lab === "blocks") {
-      if (model.exp === 2) {
+      if (model.exp === 2 && model.side <= 10) {
         var cells = "";
         for (var i = 0; i < model.side * model.side; i++) cells += '<i class="cell on"></i>';
         body = '<div class="grid" style="grid-template-columns:repeat(' + model.side + ',1fr)">' + cells + "</div>";
-      } else {
+      } else if (model.exp === 3) {
         body = "<p>" + model.side + " × " + model.side + " × " + model.side + " blocos, em camadas.</p>";
+      } else {
+        body = "<p>" + model.side + " entra " + model.exp + " vezes como fator. Não é multiplicar por " + model.exp + ".</p>";
       }
       body += '<button type="button" class="btn" data-act="count-blocks">Já contei os blocos</button>';
     } else if (lab === "root") {
       body = '<p>Azulejos por colocar: ' + (model.area - model.placed) + '</p><button type="button" class="btn" data-act="place-root">Colocar uma fila do quadrado</button>';
-      if (model.placed) {
-        var sideNow = model.placed / model.side;
+      if (model.placed && model.side <= 12) {
         body += '<div class="grid" style="grid-template-columns:repeat(' + model.side + ',1fr)">' +
           new Array(model.placed).fill('<i class="cell on"></i>').join("") + "</div>";
+      } else if (model.placed) {
+        body += "<p>Filas colocadas: " + (model.placed / model.side) + " de " + model.side + ".</p>";
       }
     } else if (lab === "measure") {
       body = '<p>Fita: <b>' + model.cursor + " cm</b> / " + model.cm + ' cm</p><button type="button" class="btn" data-act="tape">+5 cm</button> <button type="button" class="btn ghost" data-act="tape-reset">Voltar ao zero</button>';
@@ -296,7 +304,129 @@
         return '<button type="button" data-act="ratio" data-v="' + n + '">' + n + " gelos</button>";
       }).join("") + "</div>";
     }
-    return '<div class="lab"><p>' + esc(model.prompt) + "</p>" + body + (model.note ? '<div class="hint">' + esc(model.note) + "</div>" : "") + "</div>";
+    return '<div class="lab"><p>' + esc(model.prompt) + "</p>" + body + rodHTML(model) + (model.note ? '<div class="hint">' + esc(model.note) + "</div>" : "") + "</div>";
+  }
+
+  var RODS = [
+    { n: 1, name: "branco", fill: "#f4f0e6", ink: "#241018" },
+    { n: 2, name: "vermelho", fill: "#e23b3b", ink: "#fffaf6" },
+    { n: 3, name: "verde-claro", fill: "#7dce6a", ink: "#241018" },
+    { n: 4, name: "rosa", fill: "#e56aa8", ink: "#241018" },
+    { n: 5, name: "amarelo", fill: "#f2d230", ink: "#241018" },
+    { n: 6, name: "verde-escuro", fill: "#1f7a45", ink: "#fffaf6" },
+    { n: 7, name: "preto", fill: "#1c1c1c", ink: "#fffaf6" },
+    { n: 8, name: "castanho", fill: "#8a5a32", ink: "#fffaf6" },
+    { n: 9, name: "azul", fill: "#2f6fdb", ink: "#fffaf6" },
+    { n: 10, name: "laranja", fill: "#f08a24", ink: "#241018" }
+  ];
+
+  function rodKind(id) {
+    return {
+      juntar: "add", tirar: "sub", filas: "mul", repartir: "div", decimais: "place",
+      fraccoes: "frac", proporcao: "ratio", misterio: "eq", balanca: "scale", area: "area"
+    }[id] || "";
+  }
+
+  function rodTargets(model) {
+    var item = model.item || {};
+    var kind = rodKind(model.concept);
+    if (!kind) return null;
+    if (kind === "add") return [
+      { id: "A", label: "Comboio A", len: item.a },
+      { id: "B", label: "Comboio B", len: item.b }
+    ];
+    if (kind === "sub") return [{ id: "A", label: "O que fica na prateleira", len: item.a - item.b }];
+    if (kind === "mul") return [{ id: "A", label: item.a + " regletas iguais, uma por fila", rods: item.a, each: item.b }];
+    if (kind === "div") return [{ id: "A", label: item.people + " partes iguais", rods: item.people, each: item.each }];
+    if (kind === "place") {
+      var euros = Math.floor(item.cents / 100);
+      var tenths = Math.floor((item.cents % 100) / 10);
+      var leftover = (item.cents % 100) % 10;
+      return [
+        { id: "U", label: "Unidades: laranja vale 1 €", rods: euros, each: 10 },
+        { id: "D", label: "Décimas: branco vale 0,10 €", rods: tenths, each: 1, note: leftover ? "Ficam " + leftover + " cêntimos, meia décima, sem regleta." : "" }
+      ];
+    }
+    if (kind === "frac") return [{ id: "N", label: item.num + " brancas, a cobrir um todo de " + item.den, rods: item.num, each: 1, whole: item.den }];
+    if (kind === "ratio") return [
+      { id: "A", label: "Gelos para 2 sumos", len: item.unit * 2 },
+      { id: "B", label: "Gelos para " + item.next + " sumos", len: item.unit * item.next }
+    ];
+    if (kind === "eq") return [
+      { id: "T", label: "Tudo junto", len: item.total },
+      { id: "X", label: "Uma caixa", len: item.x }
+    ];
+    if (kind === "scale") return [
+      { id: "T", label: "Um prato", len: item.x + item.loose },
+      { id: "X", label: "A caixa", len: item.x }
+    ];
+    if (kind === "area") return [{ id: "A", label: item.b + " filas de comprimento " + item.a, rods: item.b, each: item.a }];
+    return null;
+  }
+
+  function ensureRods(model) {
+    if (!model.rodPlay) return null;
+    var targets = rodTargets(model);
+    if (!targets) return null;
+    if (!model.rod) {
+      model.rod = { mat: targets[0].id, trains: {}, matched: false, targets: targets };
+      targets.forEach(function (t) { model.rod.trains[t.id] = []; });
+    }
+    return model.rod;
+  }
+
+  function trainSum(train) {
+    var s = 0;
+    for (var i = 0; i < train.length; i++) s += train[i];
+    return s;
+  }
+
+  function trainOk(train, target) {
+    if (target.rods != null) {
+      if (train.length !== target.rods) return false;
+      for (var i = 0; i < train.length; i++) if (train[i] !== target.each) return false;
+      return true;
+    }
+    return trainSum(train) === target.len;
+  }
+
+  function rodButton(n) {
+    var rod = RODS[n - 1];
+    var width = 16 + n * 14;
+    return '<button type="button" class="rod" data-act="rod-add" data-len="' + n + '" style="width:' + width + 'px;background:' + rod.fill + ";color:" + rod.ink + '">' + n + "</button>";
+  }
+
+  function rodHTML(model) {
+    var rod = ensureRods(model);
+    if (!rod) return "";
+    var matched = rod.targets.every(function (t) { return trainOk(rod.trains[t.id], t); });
+    rod.matched = matched;
+    var whole = "";
+    rod.targets.forEach(function (t) {
+      if (t.whole && t.whole <= 10) {
+        var w = RODS[t.whole - 1];
+        whole = '<p class="fine">O todo desta fração é a regleta ' + w.name + " (" + t.whole + ").</p>";
+      } else if (t.whole) {
+        whole = "<p class=\"fine\">O todo mede " + t.whole + ". Junta regletas até esse comprimento e cobre com brancas.</p>";
+      }
+    });
+    var mats = rod.targets.map(function (t) {
+      var train = rod.trains[t.id];
+      var chips = train.map(function (n, i) {
+        var color = RODS[n - 1];
+        return '<button type="button" class="rod" data-act="rod-off" data-mat="' + t.id + '" data-ri="' + i + '" style="width:' + (16 + n * 14) + "px;background:" + color.fill + ";color:" + color.ink + '">' + n + "</button>";
+      }).join("");
+      var now = t.rods != null ? train.length + " / " + t.rods : trainSum(train) + " / " + t.len;
+      return '<div class="rod-mat' + (rod.mat === t.id ? " on" : "") + '"><button type="button" data-act="rod-mat" data-mat="' + t.id + '"><b>' + esc(t.label) + "</b><small>" + now + "</small></button><span class=\"rod-train\">" + (chips || "<i>vazio</i>") + "</span>" +
+        (t.note ? "<small>" + esc(t.note) + "</small>" : "") + "</div>";
+    }).join("");
+    return '<div class="cuisenaire"><p><b>Regletas.</b> Experimenta com as tuas, as Power Strips da Goula. No ecrã as cores são as mesmas.</p>' +
+      whole +
+      '<div class="rod-palette">' + RODS.map(function (r) { return rodButton(r.n); }).join("") + "</div>" +
+      '<p class="fine">Branco 1, vermelho 2, verde-claro 3, rosa 4, amarelo 5, verde-escuro 6, preto 7, castanho 8, azul 9, laranja 10. Toca uma cor e ela entra no comboio escolhido. Toca uma regleta do comboio para a tirar.</p>' +
+      '<div class="rod-mats">' + mats + "</div>" +
+      (matched ? '<div class="good">No ecrã fecha. Faz o mesmo comboio com as tuas regletas em casa.</div>' : "") +
+      "</div>";
   }
 
   function wheelGradient(model) {
@@ -321,9 +451,13 @@
     }
     if (model.pyStep === 2) {
       var cells = "";
-      for (var i = 0; i < model.c * model.c; i++) cells += '<i class="cell on"></i>';
+      var grid = "";
+      if (model.c <= 12) {
+        for (var i = 0; i < model.c * model.c; i++) cells += '<i class="cell on"></i>';
+        grid = '<div class="grid" style="grid-template-columns:repeat(' + model.c + ',1fr)">' + cells + "</div>";
+      }
       return "<p>" + (model.a * model.a) + " + " + (model.b * model.b) + " = " + (model.c * model.c) + " azulejos. Arrumam-se num quadrado.</p>" +
-        '<div class="grid" style="grid-template-columns:repeat(' + model.c + ',1fr)">' + cells + "</div>" +
+        grid +
         '<button type="button" class="btn" data-act="py-next">Contar o lado deste quadrado novo</button>';
     }
     var opts = root.TourTrack.shuffle([model.c, model.a + model.b, model.c + 1, model.a]);
@@ -347,6 +481,20 @@
   }
 
   function act(model, act, data) {
+    data = data || {};
+    if (act === "rod-mat" && model.rod) { model.rod.mat = data.mat; return { done: false }; }
+    if (act === "rod-add" && model.rod) {
+      var len = Number(data.len);
+      var train = model.rod.trains[model.rod.mat];
+      if (train && len >= 1 && len <= 10 && train.length < 16 && trainSum(train) + len <= 48) train.push(len);
+      return { done: false };
+    }
+    if (act === "rod-off" && model.rod) {
+      var offTrain = model.rod.trains[data.mat];
+      var rodIndex = Number(data.ri);
+      if (offTrain && rodIndex >= 0 && rodIndex < offTrain.length) offTrain.splice(rodIndex, 1);
+      return { done: false };
+    }
     if (act === "select-piece") { model.selected = data.piece; model.note = "Agora toca no lugar ou na zona."; return { done: false }; }
     if (act === "slot" && model.lab === "order") {
       var idx = Number(data.i);
@@ -377,7 +525,12 @@
       if (model.removed < model.loose) model.removed += 1;
     }
     if (act === "place-root") {
-      if (model.placed < model.area) model.placed += model.side;
+      if (model.placed < model.area) {
+        var rowsAtOnce = model.side > 8 ? Math.ceil(model.side / 3) : 1;
+        var addTiles = model.side * rowsAtOnce;
+        if (model.placed + addTiles > model.area) addTiles = model.area - model.placed;
+        model.placed += addTiles;
+      }
     }
     if (act === "layer") { if (model.layers < model.H) model.layers += 1; }
     if (act === "py-next") model.pyStep += 1;
@@ -401,8 +554,10 @@
       model.note = "Ainda não. Lembra: primeiro o de lado.";
     }
     if (act === "count-blocks") {
-      var value = model.exp === 2 ? model.side * model.side : model.side * model.side * model.side;
-      return success(model, model.side + (model.exp === 2 ? "²" : "³") + " = " + value);
+      var value = 1;
+      for (var pe = 0; pe < model.exp; pe++) value *= model.side;
+      var mark = model.exp === 2 ? "²" : model.exp === 3 ? "³" : " elevado a " + model.exp;
+      return success(model, model.side + mark + " = " + value);
     }
     if (act === "py-side") {
       if (Number(data.v) === model.c) return success(model, model.a + "² + " + model.b + "² = " + (model.c * model.c) + ", lado " + model.c);

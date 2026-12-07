@@ -18,6 +18,11 @@
     });
   }
 
+  function scopeLine(concept) {
+    if (!concept || !concept.microscope) return "";
+    return '<div class="scope">' + esc(concept.microscope) + "</div>";
+  }
+
   function cardFor(q) {
     return {
       id: q.id,
@@ -48,6 +53,7 @@
     if (concept.id === "elevador") return Math.abs(item.delta) <= 3;
     if (concept.id === "misterio" || concept.id === "balanca") return item.boxes <= 2 && item.x <= 4 && item.loose <= 3;
     if (concept.id === "pitagoras") return item.a === 6 && item.b === 8;
+    if (concept.id === "proporcao") return item.unit <= 3 && item.next <= 3;
     if (concept.id === "volume") return item.cubes <= 24;
     if (concept.id === "funcao") return item.n <= 3 && item.m <= 3;
     return true;
@@ -83,6 +89,7 @@
     ui.lesson.empty = false;
     root.TourTrack.mark(state, q.id);
     ui.lesson.model = root.TourLabs.open(concept, q);
+    if (stage === "play") ui.lesson.model.rodPlay = true;
   }
 
   function openConcept(state, ui, id) {
@@ -198,7 +205,7 @@
     }).join(" · ");
     var body = "<p class=\"kicker\">" + concept.year + ".º ano · " + esc(concept.ae) + "</p><h2>" + esc(concept.title) + "</h2><p>" + crumbs + "</p>";
     if (stage === "discover") {
-      body += '<div class="card light"><p>' + esc(concept.discover) + '</p><button class="btn" data-act="stage-next">Quero mexer</button></div>';
+      body += '<div class="card light"><p>' + esc(concept.discover) + "</p>" + scopeLine(concept) + '<button class="btn" data-act="stage-next">Quero mexer</button></div>';
     } else if (stage === "translate") {
       body += '<div class="card light"><p>' + esc(concept.translate) + '</p><p class="fine">O símbolo nomeia o que já fizeste. Não substitui a brincadeira.</p><button class="btn" data-act="stage-next">Aplicar noutro sítio</button></div>';
     } else if (lesson.empty) {
@@ -207,6 +214,7 @@
       body += '<div class="card light">' + (stage === "apply" ? "<p><b>Outra situação.</b> A mesma ideia, objetos novos.</p>" : "") +
         (stage === "master" ? "<p><b>Sozinha.</b> Mostra que percebes, sem copiar o exemplo.</p>" : "") +
         (stage === "retrieve" ? "<p><b>Memória.</b> Já dominaste isto. Uma situação nova, para ver se ficou.</p>" : "") +
+        (stage === "play" ? scopeLine(concept) : "") +
         root.TourLabs.html(lesson.model);
       if (lesson.model.ok) body += '<button class="btn" data-act="stage-next">Seguinte</button>';
       body += '<button class="btn ghost" data-act="explain">Explica de outra maneira</button>';
@@ -342,12 +350,12 @@
     }
     if (ui.lesson && ui.lesson.model && !ui.lesson.model.ok) {
       var data = {};
-      ["piece", "zone", "r", "c", "i", "v", "n", "x", "y"].forEach(function (k) {
+      ["piece", "zone", "r", "c", "i", "v", "n", "x", "y", "len", "mat", "ri"].forEach(function (k) {
         if (el.getAttribute("data-" + k) != null) data[k] = el.getAttribute("data-" + k);
       });
       var res = root.TourLabs.act(ui.lesson.model, act, data);
       if (res && res.done) ui.lesson.model.note = res.message;
-      if (act === "select-piece" || act === "drop-zone" || act === "slot" || act === "cell" || act === "slice" || act === "coin" || act === "coin-clear" || act === "tape" || act === "tape-reset" || act === "side" || act === "side-reset" || act === "up" || act === "down" || act === "guess-inc" || act === "guess-dec" || act === "remove-pair" || act === "place-root" || act === "layer" || act === "py-next" || act === "feed" || act === "money-choice" || act === "prob" || act === "mean" || act === "ratio" || act === "coord" || act === "count-blocks" || act === "py-side" || act === "guess-ok" || act === "count-tiles") return true;
+      if (act === "select-piece" || act === "drop-zone" || act === "slot" || act === "cell" || act === "slice" || act === "coin" || act === "coin-clear" || act === "tape" || act === "tape-reset" || act === "side" || act === "side-reset" || act === "up" || act === "down" || act === "guess-inc" || act === "guess-dec" || act === "remove-pair" || act === "place-root" || act === "layer" || act === "py-next" || act === "feed" || act === "money-choice" || act === "prob" || act === "mean" || act === "ratio" || act === "coord" || act === "count-blocks" || act === "py-side" || act === "guess-ok" || act === "count-tiles" || act === "rod-add" || act === "rod-off" || act === "rod-mat") return true;
     }
     if (act === "understand-pick" && ui.lesson && ui.lesson.card && !ui.lesson.card.good) {
       var chosen = ui.lesson.card.options[Number(el.getAttribute("data-i"))];

@@ -266,6 +266,19 @@ button.zone small { color: #6b4458; font-weight: 750; letter-spacing: 0.04em; }
 .bars i { display: block; width: 28px; background: #ff4f8b; border-radius: 8px 8px 0 0; }
 .coord .cell { font-size: .72rem; padding: 4px; }
 .lab p { margin-top: 0; }
+.scope { background: #12352f; color: #d8fff6; border-radius: 16px; padding: 12px 14px; margin: 8px 0; }
+.cuisenaire { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(36,16,24,.12); }
+.rod-palette, .rod-train { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+.rod {
+  height: 36px; border-radius: 6px; border: 1px solid rgba(36,16,24,.35);
+  font-weight: 750; font-size: 0.85rem; padding: 0;
+}
+.rod-mats { display: grid; gap: 8px; margin-top: 8px; }
+@media (min-width: 700px) { .rod-mats { grid-template-columns: 1fr 1fr; } }
+.rod-mat { border: 2px dashed rgba(36,16,24,.25); border-radius: 16px; padding: 8px; background: rgba(255,255,255,.55); color: var(--ink); }
+.rod-mat.on { border-color: #c9922a; background: #fff; }
+.rod-mat > button { background: transparent; border: 0; color: var(--ink); text-align: left; padding: 0 0 6px; font: inherit; }
+.rod-mat small, .cuisenaire .fine { color: #5c3b4c; }
 .slots { display: grid; gap: 8px; margin-top: 10px; }
 @media (min-width: 700px) { .slots { grid-template-columns: repeat(2, 1fr); } }
 

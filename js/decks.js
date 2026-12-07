@@ -138,7 +138,8 @@
       explains: ["Bio liga-se a seres vivos.", "Hidro é água, incluindo gelo e vapor.", "Geo é rocha e interior, não a nuvem."] }),
     concept({ id: "cn-celula", subject: "cn", year: 8, lab: "sort", prereq: ["cn-sub"], title: "Montar a célula", strand: "Célula",
       ae: "Células procarióticas e eucarióticas, animais e vegetais.",
-      discover: "Umas peças só aparecem na célula vegetal. Outras cabem na animal. As bactérias nem têm núcleo organizado.",
+      microscope: "Experimenta com o teu microscópio, se o tiveres à mão: uma película de água de um vaso, ou a pele fina de uma cebola, com um adulto por perto. Procura células. Na água às vezes vês microrganismos minúsculos a mexer. No ecrã, as peças mostram o que o olho não separa.",
+      discover: "Umas peças só aparecem na célula vegetal. Outras cabem na animal. As bactérias, microrganismos, nem têm núcleo organizado.",
       why: "Procariótica: sem núcleo organizado. Eucariótica: com núcleo. Vegetal: parede e cloroplastos. Animal: sem esses dois.",
       translate: "Núcleo = eucariótica. Cloroplastos e parede = vegetal. Membrana existe nos dois tipos eucarióticos.",
       explains: ["Cloroplasto não é uma peça animal.", "Bactéria não é uma planta só por ser pequena.", "A parede não substitui a membrana."] }),
@@ -980,17 +981,35 @@
     ];
     return [];
   }
+  function situationKey(item) {
+    if (!item || !item.pieces) return "";
+    if (item.order) {
+      var byId = {};
+      item.pieces.forEach(function (p) { byId[p.id] = p.label; });
+      return "o:" + item.order.map(function (pid) { return byId[pid] || pid; }).join(">");
+    }
+    return "s:" + item.pieces.map(function (p) { return p.label + "@" + p.correct; }).sort().join("|");
+  }
+  function dedupeSituations(list) {
+    var seen = {};
+    var ids = {};
+    var out = [];
+    list.forEach(function (item) {
+      if (!item || ids[item.id]) return;
+      var key = situationKey(item);
+      if (key && seen[key]) return;
+      if (key) seen[key] = 1;
+      ids[item.id] = 1;
+      out.push(item);
+    });
+    return out;
+  }
   var cache = {};
   function getBank(id) {
     if (!cache[id]) {
       var list = bank(id).concat(extra(id));
-      if (list.length === 2 && list[0]) {
-        var copy = JSON.parse(JSON.stringify(list[1]));
-        copy.id = list[1].id + "-c";
-        copy.easy = false;
-        copy.prompt = "Mais uma, ainda curta. " + list[1].prompt;
-        list.push(copy);
-      }
+      if (root.TourDeep && root.TourDeep.extra) list = list.concat(root.TourDeep.extra(id) || []);
+      list = dedupeSituations(list);
       cache[id] = list;
     }
     return cache[id];
