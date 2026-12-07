@@ -1,0 +1,49 @@
+# A Tour da Charisse
+
+Jogo de aprender no browser. A Charisse é uma estrela em digressão: cada passo acende fãs, looks, canções originais e paragens no mapa do ano.
+
+Não há notas, nem ecrã de falha. Uma resposta que não fecha traz uma pista e outra tentativa.
+
+## Abrir
+
+O jogo é um site estático. Não precisa de instalação.
+
+1. Abre a pasta `charisse-world-tour`.
+2. Faz duplo clique em `index.html`.
+   O Chrome e o Edge abrem o ficheiro direto.
+3. Se o browser bloquear alguma coisa, na pasta do jogo corre:
+
+```bash
+python3 -m http.server 8765
+```
+
+e abre [http://127.0.0.1:8765](http://127.0.0.1:8765).
+
+O progresso fica neste browser, neste computador (`localStorage`). Outro browser ou outro aparelho começa do zero. Na vista da mãe há um botão para recomeçar neste aparelho.
+
+No telemóvel o mesmo endereço funciona. Os botões grandes ficam em baixo.
+
+## O que há para jogar
+
+- **Contas**, do 3º ao 8º ano. A dificuldade sobe quando ela acerta com folga e desce se precisar. Os anos seguintes abrem quando o anterior fica confortável.
+- Cinco mini-jogos, mais um ensaio livre: Café do Sofá (trocos), Contas de Família, Bilheteira, Atelier de Looks e Batalha do Ritmo (tabuada).
+- **Bastidores** do 8º ano: Português, Inglês, Ciências Naturais, Físico-Química, História e Geografia. Seis paragens por disciplina, três perguntas cada.
+- Mapa do ano em três períodos, missões do dia, série de dias com corações de pausa, medalhas, guarda-roupa e setlist com melodias geradas no momento.
+- **Vista da mãe**: fãs, série, ano de matemática e paragens feitas. O desafio de 5 minutos passa o microfone entre as duas. No fim as duas brilham.
+
+O visual é inspirado em pop, café de série, família, cinema de verão e moda. Não usa imagens, letras nem áudio de terceiros.
+
+## De onde vêm os conteúdos
+
+As paragens do 8º ano seguem as Aprendizagens Essenciais da DGE consultadas para este jogo:
+
+- [Português](https://www.dge.mec.pt/sites/default/files/8_portugues.pdf)
+- [Inglês](https://www.dge.mec.pt/sites/default/files/8_ingles.pdf)
+- [Ciências Naturais](https://www.dge.mec.pt/sites/default/files/8_ciencias_naturais.pdf)
+- [Físico-Química](https://www.dge.mec.pt/sites/default/files/8_fisico_quimica.pdf)
+- [História](https://www.dge.mec.pt/sites/default/files/8_historia.pdf)
+- [Geografia](https://www.dge.mec.pt/sites/default/files/8_geografia.pdf)
+
+A matemática sobe ano a ano com as Aprendizagens Essenciais homologadas pelo Despacho n.º 8209/2021 (3º, 4º, 5º, 6º, 7º e 8º). O jogo treina sobretudo números e operações, em contexto de palco, e não cobre o programa completo de geometria, álgebra ou dados de cada ano.
+
+Os três períodos do mapa usam a forma habitual do ano letivo (setembro–dezembro, janeiro–março, abril–junho). As datas oficiais do calendário escolar de 2026/2027 não foram confirmadas despacho a despacho.
