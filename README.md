@@ -23,6 +23,10 @@ O progresso fica neste browser, neste computador (`localStorage`). Outro browser
 
 No telemóvel o mesmo endereço funciona. Os botões grandes ficam em baixo.
 
+## Método
+
+As lições de matemática seguem Descobrir, Brincar, Perceber, Traduzir, Aplicar e Dominar. Primeiro mexes em cestos, filas, pizzas, moedas, um elevador, caixas, uma balança ou o atalho de um jardim. O símbolo chega depois. As perguntas vistas ficam guardadas neste browser: não voltam na mesma sessão e, entre sessões, só voltam quando o baralho daquele tema acabou. A ordem das respostas é baralhada sempre.
+
 ## O que há para jogar
 
 - **Contas**, do 3º ao 8º ano. A dificuldade sobe quando ela acerta com folga e desce se precisar. Os anos seguintes abrem quando o anterior fica confortável.

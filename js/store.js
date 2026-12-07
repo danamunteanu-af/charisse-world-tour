@@ -19,7 +19,7 @@
 
   function blankGrades() {
     var o = {};
-    for (var g = 3; g <= 8; g++) {
+    for (var g = 2; g <= 8; g++) {
       o[g] = { tier: 0, roll: [], sinceTier: 0, correct: 0, firstTry: 0, seen: 0, confident: false, celebrated: false };
     }
     return o;
@@ -27,8 +27,10 @@
 
   function defaultState() {
     return {
-      v: 1,
+      v: 2,
       welcomed: false,
+      seen: {},
+      mastery: {},
       fans: 0,
       levelSeen: 1,
       streak: { n: 0, best: 0, last: "", freezes: 1 },
@@ -60,7 +62,7 @@
     s.math = Object.assign(base.math, raw.math || {});
     s.math.grades = blankGrades();
     var incoming = (raw.math && raw.math.grades) || {};
-    for (var g = 3; g <= 8; g++) s.math.grades[g] = mergeGrade(incoming[g]);
+    for (var g = 2; g <= 8; g++) s.math.grades[g] = mergeGrade(incoming[g]);
     s.streak = Object.assign(base.streak, raw.streak || {});
     s.look = Object.assign(base.look, raw.look || {});
     s.day = Object.assign(base.day, raw.day || {});
@@ -68,7 +70,10 @@
     if (!Array.isArray(s.badges)) s.badges = [];
     if (!Array.isArray(s.log)) s.log = [];
     if (!Array.isArray(s.songsOn)) s.songsOn = [];
-    if (s.math.focus < 3 || s.math.focus > 8) s.math.focus = 3;
+    if (!s.seen || typeof s.seen !== "object" || Array.isArray(s.seen)) s.seen = {};
+    if (!s.mastery || typeof s.mastery !== "object" || Array.isArray(s.mastery)) s.mastery = {};
+    if (s.math.focus < 2 || s.math.focus > 8) s.math.focus = 2;
+    s.v = 2;
     return s;
   }
 

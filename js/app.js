@@ -313,17 +313,28 @@
     ui.duo.feedback = null;
     ui.draft = "";
     ui.picked = null;
-    var games = ["cafe", "family", "tickets", "atelier", "ensaio"];
-    var grade = focusGrade();
-    ui.duo.problem = M.nextProblem({
-      game: games[Math.floor(Math.random() * games.length)],
-      grade: grade,
-      tier: Math.max(0, state.math.grades[grade].tier - 1)
-    });
+    ui.duo.problem = duoProblem();
     render();
   }
+  function duoProblem() {
+    var keys = ["juntar", "tirar", "filas"];
+    var key = keys[Math.floor(Math.random() * keys.length)];
+    var wrapped = window.TourPath.bank(key).map(function (item) {
+      return { id: "duo-" + item.id, raw: item, concept: key };
+    });
+    var q = window.TourTrack.pick(state, wrapped);
+    if (!q) {
+      return { kind: "number", ask: "O baralho desta sessão acabou.", answer: 0, scene: ["Sem repetir"], hint: "Escolhe outro tema no mapa.", solution: "0", decimals: false, grade: 2, tier: 0, game: "duo" };
+    }
+    window.TourTrack.mark(state, q.id);
+    var raw = q.raw;
+    var ask, answer, solution;
+    if (q.concept === "juntar") { ask = raw.a + " + " + raw.b; answer = raw.a + raw.b; solution = ask + " = " + answer; }
+    else if (q.concept === "tirar") { ask = raw.a + " − " + raw.b; answer = raw.a - raw.b; solution = ask + " = " + answer; }
+    else { ask = raw.a + " × " + raw.b; answer = raw.a * raw.b; solution = ask + " = " + answer; }
+    return { kind: "number", ask: ask, answer: answer, scene: ["Conta nova, ainda não saída nesta sessão"], hint: "Parte os números ou conta nos dedos.", solution: solution, decimals: false, grade: 2, tier: 0, game: "duo" };
+  }
   function startDuo() {
-    var grade = focusGrade();
     ui.duo = {
       ends: Date.now() + 5 * 60 * 1000,
       turn: "charisse",
@@ -334,7 +345,7 @@
       waiting: false,
       over: false,
       feedback: null,
-      problem: M.nextProblem({ game: "cafe", grade: grade, tier: Math.max(0, state.math.grades[grade].tier - 1) })
+      problem: duoProblem()
     };
     ui.draft = "";
     go("duo");
@@ -544,7 +555,7 @@
     return shell(
       '<section class="screen grid-2"><div class="card stage-card">' + avatar(state.look) +
       '<div><p class="kicker">' + esc(levelName()) + "</p><h2>Olá, Charisse.</h2>" +
-      '<p class="lede">Hoje o foco de matemática é o <b>' + focusGrade() + "º ano</b>. " + esc(M.GRADE_INFO[focusGrade()].foco) + "</p>" +
+      '<p class="lede">A matemática começa nos cestos e nas filas, no 2.º ano, e sobe quando percebes porquê. O símbolo chega depois de mexeres.</p>' +
       '<div class="statline"><span class="pill">' + state.fans + ' fãs</span><span class="pill">série ' + state.streak.n + '</span><span class="pill">melhor ' + state.streak.best + '</span><span class="pill">pausas ' + state.streak.freezes + "</span></div>" +
       '<div class="row" style="margin-top:12px"><button class="btn" data-act="go" data-screen="math">Ensaiar contas</button>' +
       '<button class="btn ghost" data-act="go" data-screen="map">Ver o mapa</button></div></div></div>' +
@@ -674,8 +685,12 @@
         '<div class="row"><button class="btn" data-act="go" data-screen="subjects">Mais entrevistas</button><button class="btn ghost" data-act="go" data-screen="map">Mapa</button></div></section>');
     }
     var question = step.questions[quiz.i];
-    var choices = question.choices.map(function (ch, idx) {
-      return '<button data-act="pick" data-i="' + idx + '"' + (String(ui.picked) === String(idx) ? ' class="on"' : "") + ">" + esc(ch) + "</button>";
+    if (!quiz.order || quiz.orderFor !== quiz.i) {
+      quiz.order = window.TourTrack.shuffle(question.choices.map(function (_, i) { return i; }));
+      quiz.orderFor = quiz.i;
+    }
+    var choices = quiz.order.map(function (idx) {
+      return '<button data-act="pick" data-i="' + idx + '"' + (String(ui.picked) === String(idx) ? ' class="on"' : "") + ">" + esc(question.choices[idx]) + "</button>";
     }).join("");
     var hint = quiz.hint && !quiz.waiting ? '<div class="hint"><b>Pista.</b> ' + esc(question.hint) + "</div>" : "";
     var feedback = quiz.waiting ? '<div class="good">' + esc(question.why) + "</div>" : "";
@@ -742,7 +757,7 @@
       '<div class="grid-2"><div class="card"><dl><dt>Fãs</dt><dd>' + state.fans + " · " + esc(levelName()) + "</dd><dt>Série</dt><dd>" + state.streak.n + " dias · melhor " + state.streak.best + " · corações de pausa " + state.streak.freezes + "</dd><dt>Matemática agora</dt><dd>" + focusGrade() + "º ano. " + esc(M.GRADE_INFO[focusGrade()].foco) + "</dd></dl>" +
       '<button class="btn" data-act="duo">Desafio da mãe · 5 minutos</button><p class="fine">Passam o microfone à vez, no nível de matemática dela. No fim os dois brilham. Não há derrota.</p>' + duo + "</div>" +
       '<div class="card"><h3>Matemática, ano a ano</h3><table><tbody>' + rows + "</tbody></table></div></div>" +
-      '<div class="card" style="margin-top:12px"><h3>Outras disciplinas</h3><ul>' + subs + "</ul><h3>Últimos passos</h3><ul>" + recent + "</ul>" +
+      '<div class="card" style="margin-top:12px">' + window.TourLesson.momBits(state) + '<h3>Outras disciplinas</h3><ul>' + subs + "</ul><h3>Últimos passos</h3><ul>" + recent + "</ul>" +
       (ui.confirmReset
         ? '<p>Isto apaga os fãs e o mapa guardados neste computador.</p><button class="btn" data-act="reset-yes">Apagar mesmo</button> <button class="btn ghost" data-act="reset-no">Cancelar</button>'
         : '<button class="btn ghost" data-act="reset">Recomeçar neste aparelho</button>') +
@@ -769,9 +784,12 @@
     switch (ui.screen) {
       case "intro": html = renderIntro(); break;
       case "map": html = renderMap(); break;
-      case "math": html = renderMath(); break;
+      case "math": html = shell(window.TourLesson.mapHTML(state)); break;
+      case "lesson": html = shell(window.TourLesson.lessonHTML(ui)); break;
       case "play": html = renderPlay(); break;
-      case "subjects": html = renderSubjects(); break;
+      case "subjects": html = shell(window.TourLesson.subjectsHTML(state)); break;
+      case "topic": html = shell(window.TourLesson.topicHTML(ui)); break;
+      case "trivia": html = shell(window.TourLesson.triviaHTML(ui)); break;
       case "quiz": html = renderQuiz(); break;
       case "looks": html = renderLooks(); break;
       case "setlist": html = renderSetlist(); break;
@@ -861,6 +879,12 @@
     if (!t) return;
     Audio.unlock();
     var act = t.getAttribute("data-act");
+    if (window.TourLesson && window.TourLesson.handle(act, t, state, ui)) {
+      save();
+      render();
+      if (ui.celebrate) burst();
+      return;
+    }
     if (act === "go") { ui.toast = ""; go(t.getAttribute("data-screen")); return; }
     if (act === "enter") { state.welcomed = true; save(); go("stage"); return; }
     if (act === "skin") { state.look.skin = Number(t.getAttribute("data-val")); save(); render(); return; }
@@ -967,7 +991,7 @@
     var h = (location.hash || "").replace("#", "");
     if (!state.welcomed) { ui.screen = "intro"; return; }
     if (h.indexOf("quiz-") === 0) { startQuiz(h.slice(5)); return; }
-    var known = ["stage", "map", "math", "subjects", "looks", "setlist", "badges", "mom", "intro"];
+    var known = ["stage", "map", "math", "lesson", "subjects", "topic", "trivia", "looks", "setlist", "badges", "mom", "intro"];
     ui.screen = known.indexOf(h) >= 0 ? h : "stage";
   }
 
@@ -978,7 +1002,7 @@
       if (!ui.quiz || ui.quiz.id !== h.slice(5)) startQuiz(h.slice(5));
       return;
     }
-    var known = ["stage", "map", "math", "subjects", "looks", "setlist", "badges", "mom", "intro"];
+    var known = ["stage", "map", "math", "lesson", "subjects", "topic", "trivia", "looks", "setlist", "badges", "mom", "intro"];
     if (known.indexOf(h) >= 0 && ui.screen !== h) {
       ui.screen = h;
       ui.toast = "";
