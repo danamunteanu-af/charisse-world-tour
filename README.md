@@ -25,7 +25,7 @@ No telemóvel o mesmo endereço funciona. Os botões grandes ficam em baixo.
 
 ## Método
 
-As lições de matemática seguem Descobrir, Brincar, Perceber, Traduzir, Aplicar e Dominar. Primeiro mexes em cestos, filas, pizzas, moedas, um elevador, caixas, uma balança ou o atalho de um jardim. O símbolo chega depois. As perguntas vistas ficam guardadas neste browser: não voltam na mesma sessão e, entre sessões, só voltam quando o baralho daquele tema acabou. A ordem das respostas é baralhada sempre.
+As lições, de matemática e das outras disciplinas, seguem Descobrir, Brincar, Perceber, Traduzir, Aplicar e Dominar. O inglês está no topo do B1 e no B2. O plano do 8.º ano cabe até 15 de maio de 2027. Primeiro mexes em cestos, filas, pizzas, moedas, um elevador, caixas, uma balança ou o atalho de um jardim. O símbolo chega depois. As perguntas vistas ficam guardadas neste browser: não voltam na mesma sessão e, entre sessões, só voltam quando o baralho daquele tema acabou. A ordem das respostas é baralhada sempre.
 
 ## O que há para jogar
 

@@ -559,7 +559,7 @@
       '<div class="statline"><span class="pill">' + state.fans + ' fãs</span><span class="pill">série ' + state.streak.n + '</span><span class="pill">melhor ' + state.streak.best + '</span><span class="pill">pausas ' + state.streak.freezes + "</span></div>" +
       '<div class="row" style="margin-top:12px"><button class="btn" data-act="go" data-screen="math">Ensaiar contas</button>' +
       '<button class="btn ghost" data-act="go" data-screen="map">Ver o mapa</button></div></div></div>' +
-      '<div><div class="card"><h3>Missões de hoje</h3>' +
+      '<div>' + window.TourLesson.paceHTML(state) + '<div class="card" style="margin-top:12px"><h3>Missões de hoje</h3>' +
       questRow("Seis contas", d.math, 6) +
       questRow("Uma entrevista, ou três respostas", d.steps ? 3 : d.quizOk, 3) +
       questRow("Um look ou uma canção", d.style ? 1 : 0, 1) +

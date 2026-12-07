@@ -260,6 +260,8 @@ td { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .bars i { display: block; width: 28px; background: #ff4f8b; border-radius: 8px 8px 0 0; }
 .coord .cell { font-size: .72rem; padding: 4px; }
 .lab p { margin-top: 0; }
+.slots { display: grid; gap: 8px; margin-top: 10px; }
+@media (min-width: 700px) { .slots { grid-template-columns: repeat(2, 1fr); } }
 
 @media (prefers-reduced-motion: reduce) {
   .screen { animation: none; }

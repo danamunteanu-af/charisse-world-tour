@@ -52,8 +52,22 @@
     if (concept.id === "funcao") return item.n <= 3 && item.m <= 3;
     return true;
   }
+  function conceptById(id) {
+    return root.TourPath.byId(id) || (root.TourDecks && root.TourDecks.byId(id));
+  }
+  function bankFor(concept) {
+    if (concept.subject && root.TourDecks) return root.TourDecks.bank(concept.id);
+    return root.TourPath.bank(concept.id);
+  }
+  function homeFor(concept) {
+    return concept.subject ? "subjects" : "math";
+  }
   function loadPlay(state, ui, concept, stage) {
-    var bank = root.TourPath.bank(concept.id);
+    var bank = bankFor(concept);
+    if (concept.subject && (stage === "play")) {
+      var easy = bank.filter(function (item) { return item.easy; });
+      if (easy.length) bank = easy;
+    }
     if (stage === "play" || stage === "discover") {
       var small = bank.filter(function (item) { return friendly(concept, item); });
       if (small.length) bank = small;
@@ -72,7 +86,7 @@
   }
 
   function openConcept(state, ui, id) {
-    var concept = root.TourPath.byId(id);
+    var concept = conceptById(id);
     if (!concept) return;
     if (!root.TourPath.ready(state, concept)) {
       ui.toast = "Ainda falta uma base. Abre primeiro o que está a verde-água no mapa.";
@@ -89,7 +103,7 @@
   }
 
   function advanceMath(state, ui) {
-    var concept = root.TourPath.byId(ui.lesson.id);
+    var concept = conceptById(ui.lesson.id);
     var order = ["discover", "play", "understand", "translate", "apply", "master"];
     var i = order.indexOf(ui.lesson.stage);
     var next = order[i + 1];
@@ -98,7 +112,7 @@
       m.reviewAt = Date.now() + 5 * 86400000;
       m.stage = "master";
       ui.toast = "A memória ficou mais firme. Voltamos a isto mais tarde, com outra pergunta.";
-      ui.screen = "math";
+      ui.screen = homeFor(concept);
       return;
     }
     if (!next) {
@@ -109,7 +123,7 @@
       m2.reviewAt = Date.now() + days * 86400000;
       ui.toast = concept.title + " ficou dominado. O mapa guarda isso, sem nota.";
       ui.celebrate = { title: concept.title, text: "Percebeste porquê, não só o resultado. Podes voltar quando quiseres.", nextGrade: null };
-      ui.screen = "math";
+      ui.screen = homeFor(concept);
       return;
     }
     ui.lesson.stage = next;
@@ -159,7 +173,7 @@
   function mapHTML(state) {
     var years = [2, 3, 4, 5, 6, 7, 8];
     var html = '<section class="screen"><p class="kicker">WhyLab · descobrir porquê</p><h2>O mapa da matemática</h2>' +
-      '<p class="lede">Começa no 2.º ano, mesmo que a escola vá no 8.º. Primeiro mexe-se nos objetos. O símbolo chega depois. Nada se repete nesta sessão.</p>';
+      '<p class="lede">Começa no 2.º ano, mesmo que a escola vá no 8.º. Primeiro mexe-se nos objetos. O símbolo chega depois. Nada se repete nesta sessão.</p>' + paceHTML(state);
     years.forEach(function (year) {
       html += "<h3>" + year + ".º ano</h3><div class=\"pearls\">";
       root.TourPath.CONCEPTS.filter(function (c) { return c.year === year; }).forEach(function (c) {
@@ -177,7 +191,7 @@
   function lessonHTML(ui) {
     var lesson = ui.lesson;
     if (!lesson) return "<p>Escolhe um conceito no mapa.</p>";
-    var concept = root.TourPath.byId(lesson.id);
+    var concept = conceptById(lesson.id);
     var stage = lesson.stage;
     var crumbs = STAGES.map(function (s) {
       return '<span class="' + (s === stage ? "now-tag" : "fine") + '">' + STAGE_PT[s] + "</span>";
@@ -188,7 +202,7 @@
     } else if (stage === "translate") {
       body += '<div class="card light"><p>' + esc(concept.translate) + '</p><p class="fine">O símbolo nomeia o que já fizeste. Não substitui a brincadeira.</p><button class="btn" data-act="stage-next">Aplicar noutro sítio</button></div>';
     } else if (lesson.empty) {
-      body += '<div class="card light"><p>Nesta sessão já viste todas as situações deste tema. O baralho volta numa sessão nova, não agora.</p><button class="btn" data-act="go" data-screen="math">Voltar ao mapa</button></div>';
+      body += '<div class="card light"><p>Nesta sessão já viste todas as situações deste tema. O baralho volta numa sessão nova, não agora.</p><button class="btn" data-act="go" data-screen="' + homeFor(concept) + '">Voltar</button></div>';
     } else if (lesson.model && (stage === "play" || stage === "apply" || stage === "master" || stage === "retrieve")) {
       body += '<div class="card light">' + (stage === "apply" ? "<p><b>Outra situação.</b> A mesma ideia, objetos novos.</p>" : "") +
         (stage === "master" ? "<p><b>Sozinha.</b> Mostra que percebes, sem copiar o exemplo.</p>" : "") +
@@ -236,20 +250,48 @@
     return '<section class="screen">' + body + "</section>";
   }
 
+  function allSteps() {
+    var list = root.TourPath.CONCEPTS.slice();
+    if (root.TourDecks) list = list.concat(root.TourDecks.CONCEPTS);
+    return list;
+  }
+  function pace(state) {
+    var start = new Date(2026, 11, 7).getTime();
+    var end = new Date(2027, 4, 15).getTime();
+    var now = Date.now();
+    var frac = (now - start) / (end - start);
+    if (frac < 0) frac = 0;
+    if (frac > 1) frac = 1;
+    var steps = allSteps();
+    var done = steps.filter(function (c) { return state.mastery[c.id] && state.mastery[c.id].mastered; }).length;
+    var weeks = Math.max(1, Math.round((end - now) / (7 * 86400000)));
+    var perWeek = Math.max(1, Math.ceil((steps.length - done) / weeks));
+    return { done: done, total: steps.length, weeks: weeks, perWeek: perWeek, frac: frac };
+  }
+  function paceHTML(state) {
+    var p = pace(state);
+    var pct = Math.round(100 * p.done / p.total);
+    return '<div class="card"><p class="kicker">Plano até 15 de maio de 2027</p><h3>' + p.done + " de " + p.total + " passos acesos</h3>" +
+      '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
+      '<p>O 8.º ano cabe até meados de maio. Faltam cerca de ' + p.weeks + " semanas. Com cerca de " + p.perWeek + " passos por semana, o caminho fica folgado. Cada passo é pequeno.</p></div>";
+  }
   function subjectsHTML(state) {
     var names = { pt: "Português", en: "Inglês", cn: "Ciências Naturais", fq: "Físico-Química", hi: "História", ge: "Geografia" };
-    var html = '<section class="screen"><p class="kicker">8.º ano · descobrir primeiro</p><h2>Bastidores</h2><p class="lede">Cada tema começa por uma situação, uma separação à mão e perguntas que ainda não viste. A ordem das respostas muda sempre.</p>';
+    var html = '<section class="screen"><p class="kicker">8.º ano · o mesmo caminho da matemática</p><h2>Bastidores</h2>' +
+      '<p class="lede">Cada tema começa pequeno: descobres, mexes, percebes, e só depois aparece o nome. O inglês está no topo do B1 e no B2, com filmes, canções e diálogos. As frases de principiante saíram.</p>' +
+      paceHTML(state);
     Object.keys(names).forEach(function (id) {
-      var topics = root.TourSubjects.bySubject(id);
-      var done = topics.filter(function (t) { return state.mastery["topic:" + t.id] && state.mastery["topic:" + t.id].mastered; }).length;
-      html += '<h3>' + names[id] + " · " + done + "/" + topics.length + '</h3><div class="pearls">';
+      var topics = root.TourDecks.CONCEPTS.filter(function (c) { return c.subject === id; });
+      var done = topics.filter(function (t) { return state.mastery[t.id] && state.mastery[t.id].mastered; }).length;
+      var deck = topics.reduce(function (n, t) { return n + root.TourDecks.bank(t.id).length; }, 0);
+      html += "<h3>" + names[id] + " · " + done + "/" + topics.length + " · " + deck + ' situações</h3><div class="pearls">';
       topics.forEach(function (t) {
-        var m = state.mastery["topic:" + t.id];
-        html += '<button class="pearl ' + (m && m.mastered ? "done" : "") + '" data-act="open-topic" data-id="' + t.id + '"><small>' + t.questions.length + ' perguntas no baralho</small><b>' + esc(t.title) + "</b></button>";
+        var st = root.TourPath.statusOf(state, t);
+        html += '<button class="pearl ' + (st === "dominado" ? "done" : st === "pronto" || st === "rever" ? "next" : "") + '" data-act="open-concept" data-id="' + t.id + '"><small>' + esc(t.strand) + "</small><b>" + esc(t.title) + "</b></button>";
       });
       html += "</div>";
     });
-    html += '<p class="fine">Pausas leves: <button class="btn ghost" data-act="trivia" data-tag="lia">Liamani</button> <button class="btn ghost" data-act="trivia" data-tag="mal">Malachi</button> <button class="btn ghost" data-act="trivia" data-tag="freya">Freya</button> <button class="btn ghost" data-act="trivia" data-tag="or-">Olivia Rodrigo</button> <button class="btn ghost" data-act="trivia" data-tag="zara">Zara</button> <button class="btn ghost" data-act="trivia" data-tag="dean">Olivia Dean</button> <button class="btn ghost" data-act="trivia" data-tag="mf-">Modern Family</button> <button class="btn ghost" data-act="trivia" data-tag="fr-">Friends</button> <button class="btn ghost" data-act="trivia" data-tag="mv-">Marvel</button></p></section>';
+    html += '<p class="fine">Pausas: <button class="btn ghost" data-act="trivia" data-tag="lia">Liamani</button> <button class="btn ghost" data-act="trivia" data-tag="mal">Malachi</button> <button class="btn ghost" data-act="trivia" data-tag="freya">Freya</button> <button class="btn ghost" data-act="trivia" data-tag="or-">Olivia Rodrigo</button> <button class="btn ghost" data-act="trivia" data-tag="zara">Zara</button> <button class="btn ghost" data-act="trivia" data-tag="dean">Olivia Dean</button> <button class="btn ghost" data-act="trivia" data-tag="mf-">Modern Family</button> <button class="btn ghost" data-act="trivia" data-tag="fr-">Friends</button> <button class="btn ghost" data-act="trivia" data-tag="mv-">Marvel</button></p></section>';
     return html;
   }
 
@@ -288,7 +330,7 @@
       return true;
     }
     if (act === "explain" && ui.lesson) {
-      var c = root.TourPath.byId(ui.lesson.id);
+      var c = conceptById(ui.lesson.id);
       var i = ui.lesson.explain || 0;
       ui.lesson.explainNote = c.explains[i % c.explains.length];
       ui.lesson.explain = i + 1;
@@ -301,7 +343,7 @@
       });
       var res = root.TourLabs.act(ui.lesson.model, act, data);
       if (res && res.done) ui.lesson.model.note = res.message;
-      if (act === "select-piece" || act === "drop-zone" || act === "cell" || act === "slice" || act === "coin" || act === "coin-clear" || act === "tape" || act === "tape-reset" || act === "side" || act === "side-reset" || act === "up" || act === "down" || act === "guess-inc" || act === "guess-dec" || act === "remove-pair" || act === "place-root" || act === "layer" || act === "py-next" || act === "feed" || act === "money-choice" || act === "prob" || act === "mean" || act === "ratio" || act === "coord" || act === "count-blocks" || act === "py-side" || act === "guess-ok" || act === "count-tiles") return true;
+      if (act === "select-piece" || act === "drop-zone" || act === "slot" || act === "cell" || act === "slice" || act === "coin" || act === "coin-clear" || act === "tape" || act === "tape-reset" || act === "side" || act === "side-reset" || act === "up" || act === "down" || act === "guess-inc" || act === "guess-dec" || act === "remove-pair" || act === "place-root" || act === "layer" || act === "py-next" || act === "feed" || act === "money-choice" || act === "prob" || act === "mean" || act === "ratio" || act === "coord" || act === "count-blocks" || act === "py-side" || act === "guess-ok" || act === "count-tiles") return true;
     }
     if (act === "understand-pick" && ui.lesson && ui.lesson.card && !ui.lesson.card.good) {
       var chosen = ui.lesson.card.options[Number(el.getAttribute("data-i"))];
@@ -388,9 +430,9 @@
       var m = state.mastery[c.id];
       return m && !m.mastered;
     });
-    return "<h3>WhyLab</h3><p>Conceitos dominados: " + mastered.length + " de " + root.TourPath.CONCEPTS.length +
+    return "<h3>WhyLab</h3><p>Conceitos de matemática dominados: " + mastered.length + " de " + root.TourPath.CONCEPTS.length +
       ". A caminho: " + developing.length + ". Para lembrar: " + due.length +
-      ". Perguntas já vistas neste aparelho: " + Object.keys(state.seen || {}).length + ".</p>";
+      ". Situações já vistas neste aparelho: " + Object.keys(state.seen || {}).length + ".</p>" + paceHTML(state);
   }
 
   root.TourLesson = {
@@ -401,6 +443,7 @@
     triviaHTML: triviaHTML,
     handle: handle,
     momBits: momBits,
+    paceHTML: paceHTML,
     openConcept: openConcept
   };
 })(typeof window !== "undefined" ? window : globalThis);

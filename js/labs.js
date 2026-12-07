@@ -113,6 +113,11 @@
       m.x = item.x; m.y = item.y;
       m.pick = null;
       m.prompt = "O camarote está em (" + item.x + ", " + item.y + "). Primeiro o número de lado, depois o de cima.";
+    } else if (concept.lab === "order") {
+      m.sequence = item.order.slice();
+      m.slots = item.order.map(function () { return null; });
+      m.pieces = item.pieces.map(function (p) { return piece(p.id, p.label, "tray"); });
+      m.prompt = item.prompt;
     } else if (concept.lab === "sort") {
       m.zones = item.zones;
       m.pieces = item.pieces.map(function (p) { return piece(p.id, p.label, "tray"); });
@@ -123,6 +128,7 @@
       m.unit = item.unit; m.next = item.next;
       m.prompt = "2 sumos pedem " + (item.unit * 2) + " gelos. Quantos gelos pedem " + item.next + " sumos?";
     }
+    if (item.prompt) m.prompt = item.prompt;
     return m;
   }
 
@@ -147,7 +153,20 @@
   function html(model) {
     var lab = model.lab;
     var body = "";
-    if (lab === "sort") {
+    if (lab === "order") {
+      var placed = {};
+      model.slots.forEach(function (id) { if (id) placed[id] = 1; });
+      var tray = model.pieces.filter(function (p) { return !placed[p.id]; });
+      body = '<div class="zones"><div class="zone"><b>Por ordenar</b><div class="pieces">' + tray.map(function (p) {
+        return '<button type="button" class="piece' + (model.selected === p.id ? " on" : "") + '" data-act="select-piece" data-piece="' + p.id + '">' + esc(p.label) + "</button>";
+      }).join("") + '</div></div></div><div class="slots">' + model.slots.map(function (id, i) {
+        var label = "Lugar " + (i + 1);
+        if (id) {
+          for (var j = 0; j < model.pieces.length; j++) if (model.pieces[j].id === id) label = model.pieces[j].label;
+        }
+        return '<button type="button" class="zone" data-act="slot" data-i="' + i + '"><small>' + (i + 1) + "</small><br>" + esc(label) + "</button>";
+      }).join("") + "</div>";
+    } else if (lab === "sort") {
       body = '<div class="zones">' + zones(model, [{ id: "tray", label: "Por classificar" }].concat(model.zones)) + "</div>";
     } else if (lab === "baskets" || lab === "shop") {
       var z = lab === "baskets"
@@ -314,6 +333,12 @@
       }).join("") + "</div>";
   }
 
+  function itemLine(model) {
+    return model.slots.map(function (id) {
+      for (var i = 0; i < model.pieces.length; i++) if (model.pieces[i].id === id) return model.pieces[i].label;
+      return "";
+    }).join(" · ");
+  }
   function success(model, answerText) {
     model.ok = true;
     model.answerText = answerText;
@@ -322,7 +347,19 @@
   }
 
   function act(model, act, data) {
-    if (act === "select-piece") { model.selected = data.piece; model.note = "Agora toca na zona para onde ela vai."; return { done: false }; }
+    if (act === "select-piece") { model.selected = data.piece; model.note = "Agora toca no lugar ou na zona."; return { done: false }; }
+    if (act === "slot" && model.lab === "order") {
+      var idx = Number(data.i);
+      if (model.selected) {
+        for (var s = 0; s < model.slots.length; s++) if (model.slots[s] === model.selected) model.slots[s] = null;
+        var previous = model.slots[idx];
+        model.slots[idx] = model.selected;
+        model.selected = previous;
+      } else if (model.slots[idx]) {
+        model.selected = model.slots[idx];
+        model.slots[idx] = null;
+      }
+    }
     if (act === "drop-zone" && model.selected) { move(model, model.selected, data.zone); }
     if (act === "cell" && model.grid) model.grid[data.r][data.c] = !model.grid[data.r][data.c];
     if (act === "slice") model.served[data.i] = !model.served[data.i];
@@ -373,6 +410,12 @@
     }
     if (act === "guess-ok" && model.guess === model.x) return success(model, model.boxes + " caixas de " + model.x + " mais " + model.loose + " = " + model.total);
 
+    if (model.lab === "order" && model.slots.every(function (id) { return id; })) {
+      var same = true;
+      for (var oi = 0; oi < model.sequence.length; oi++) if (model.slots[oi] !== model.sequence[oi]) same = false;
+      if (same) return success(model, itemLine(model));
+      model.note = "A ordem ainda não conta a história. Podes tirar uma peça do lugar e pô-la noutro.";
+    }
     if (model.lab === "sort" && count(model, "tray") === 0) {
       var good = true;
       for (var i = 0; i < model.pieces.length; i++) {
