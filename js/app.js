@@ -553,8 +553,12 @@
     var period = periodNow();
     var inPeriod = C.STOPS.filter(function (s) { return s.period === (period || 1); });
     var lit = inPeriod.filter(stopDone).length;
+    var how = state.howTo ? "" : '<div class="card light" style="margin-bottom:12px"><p class="kicker">Como começar</p><h3>Onde tocar hoje</h3>' +
+      "<p>A lição de hoje está em <b>Contas</b>. Toca nesse botão e abre o passo com o contorno dourado. É pequeno: primeiro mexe-se, o nome da conta vem depois.</p>" +
+      "<p>O quiz das séries, das canções e dos filmes é o botão <b>Aquecimento</b>, em cima à direita. Não conta para nota. As mesmas pausas também estão no fim de <b>Bastidores</b>.</p>" +
+      '<button class="btn" data-act="how-ok">Já percebi</button></div>';
     return shell(
-      '<section class="screen grid-2"><div class="card stage-card">' + avatar(state.look) +
+      '<section class="screen">' + how + '<div class="grid-2"><div class="card stage-card">' + avatar(state.look) +
       '<div><p class="kicker">' + esc(levelName()) + "</p><h2>Olá, Charisse.</h2>" +
       '<p class="lede">A matemática começa nos cestos e nas filas, no 2.º ano, e sobe quando percebes porquê. O símbolo chega depois de mexeres.</p>' +
       '<div class="statline"><span class="pill">' + state.fans + ' fãs</span><span class="pill">série ' + state.streak.n + '</span><span class="pill">melhor ' + state.streak.best + '</span><span class="pill">pausas ' + state.streak.freezes + "</span></div>" +
@@ -568,7 +572,7 @@
       "</div><div class=\"card\" style=\"margin-top:12px\"><h3>Perto de ti</h3><p>" +
       (period ? "Estás no " + period + ".º período. Neste troço: " + lit + " de " + inPeriod.length + " luzes." : "É verão. O mapa do ano fica guardado, sem relógio a apertar.") +
       "</p>" + (next ? '<button class="btn gold" data-act="open-stop" data-id="' + next.id + '">Próximo passo · ' + esc(next.title) + "</button>" : "<p>O mapa deste ano está aceso.</p>") +
-      '<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="go" data-screen="setlist">Setlist</button><button class="btn ghost" data-act="go" data-screen="badges">Medalhas</button></div></div></div></section>'
+      '<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="go" data-screen="setlist">Setlist</button><button class="btn ghost" data-act="go" data-screen="badges">Medalhas</button></div></div></div></div></section>'
     );
   }
 
@@ -888,6 +892,7 @@
     }
     if (act === "go") { ui.toast = ""; go(t.getAttribute("data-screen")); return; }
     if (act === "enter") { state.welcomed = true; save(); go("stage"); return; }
+    if (act === "how-ok") { state.howTo = true; save(); render(); return; }
     if (act === "skin") { state.look.skin = Number(t.getAttribute("data-val")); save(); render(); return; }
     if (act === "hair-color") { state.look.color = t.getAttribute("data-val"); save(); render(); return; }
     if (act === "mute") { state.muted = !state.muted; Audio.setMuted(state.muted); save(); render(); return; }

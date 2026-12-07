@@ -2,14 +2,13 @@
    (PDFs em www.dge.mec.pt, textos de 8.º ano consultados para este jogo).
    Questions are original. No copyrighted lyrics, scripts or images.
    Sources:
-   Português, Inglês, Ciências Naturais, Físico-Química, História:
-     https://www.dge.mec.pt/sites/default/files/8_portugues.pdf
-     https://www.dge.mec.pt/sites/default/files/8_ingles.pdf
-     https://www.dge.mec.pt/sites/default/files/8_ciencias_naturais.pdf
-     https://www.dge.mec.pt/sites/default/files/8_fisico_quimica.pdf
-     https://www.dge.mec.pt/sites/default/files/8_historia.pdf
-   Geografia:
-     https://www.dge.mec.pt/sites/default/files/8_geografia.pdf
+   AE de julho de 2018, em vigor em 2026/27 (não os rascunhos 8_*.pdf da consulta de 2026):
+     https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/portugues_3c_8a_ff.pdf
+     https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/ingles_3c_8a_ff.pdf
+     https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/ciencias_naturais_3c_8a_ff.pdf
+     https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/fisico-quimica_3c_8a_ff.pdf
+     https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/historia_3c_8a_ff.pdf
+     https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/8_geografia.pdf
    Matemática (3.º, 5.º, 6.º, 7.º, 8.º e 4.º): Aprendizagens Essenciais
    homologadas pelo Despacho n.º 8209/2021. */
 (function (root) {

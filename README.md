@@ -29,25 +29,30 @@ As lições, de matemática e das outras disciplinas, seguem Descobrir, Brincar,
 
 ## O que há para jogar
 
-- **Contas**, do 3.º ao 8.º ano. A dificuldade sobe quando ela acerta com folga e desce se precisar. Os anos seguintes abrem quando o anterior fica confortável.
-- Cinco mini-jogos, mais um ensaio livre: Café do Sofá (trocos), Contas de Família, Bilheteira, Atelier de Looks e Batalha do Ritmo (tabuada).
-- **Bastidores** do 8.º ano: Português, Inglês, Ciências Naturais, Físico-Química, História e Geografia. Seis paragens por disciplina, três perguntas cada.
-- Mapa do ano em três períodos, missões do dia, série de dias com corações de pausa, medalhas, guarda-roupa e setlist com melodias geradas no momento.
-- **Vista da mãe**: fãs, série, ano de matemática e paragens feitas. O desafio de 5 minutos passa o microfone entre as duas. No fim as duas brilham.
+São **70 lições**: 22 de matemática, do 2.º ao 8.º ano, e 48 do 8.º ano nas outras disciplinas. Cada uma tem seis etapas (Descobrir, Brincar, Perceber, Traduzir, Aplicar, Dominar) e pelo menos 30 situações. Depois da primeira visita o jogo fica guardado no aparelho e abre sem internet.
+
+- **Palco**: o sítio onde se entra. Missões do dia, o plano até maio e o cartão «Como começar».
+- **Mapa**: o ano letivo em três períodos, com as luzes das paragens.
+- **Contas**: a matemática, do juntar ao Pitágoras, com regletas no ecrã.
+- **Bastidores**: Português, Inglês, Ciências Naturais, Físico-Química, História e Geografia. No fim da página estão as pausas, o quiz das séries, canções e filmes. Não conta para nota.
+- **Looks**: o guarda-roupa. **Mãe**: o que já fez, e o desafio de 5 minutos a duas.
+- O botão **Aquecimento**, ao lado do som, abre o quiz das séries, canções e filmes. Não conta para nota. O nome do nível dos fãs aparece no Palco.
 
 O visual é inspirado em pop, café de série, família, cinema de verão e moda. Não usa imagens, letras nem áudio de terceiros.
 
 ## De onde vêm os conteúdos
 
-As paragens do 8.º ano seguem as Aprendizagens Essenciais da DGE consultadas para este jogo:
+As lições do 8.º ano seguem as Aprendizagens Essenciais de julho de 2018, as que estão em vigor no ano letivo de 2026/27. Os ficheiros `8_portugues.pdf` e os irmãos na raiz do site da DGE são a consulta pública de 2026, para 2027/28, e não são a fonte deste jogo.
 
-- [Português](https://www.dge.mec.pt/sites/default/files/8_portugues.pdf)
-- [Inglês](https://www.dge.mec.pt/sites/default/files/8_ingles.pdf)
-- [Ciências Naturais](https://www.dge.mec.pt/sites/default/files/8_ciencias_naturais.pdf)
-- [Físico-Química](https://www.dge.mec.pt/sites/default/files/8_fisico_quimica.pdf)
-- [História](https://www.dge.mec.pt/sites/default/files/8_historia.pdf)
-- [Geografia](https://www.dge.mec.pt/sites/default/files/8_geografia.pdf)
+- [Português](https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/portugues_3c_8a_ff.pdf)
+- [Inglês](https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/ingles_3c_8a_ff.pdf) (o documento oficial é B1; aqui o inglês fica no topo do B1 e no B2, como foi pedido)
+- [Ciências Naturais](https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/ciencias_naturais_3c_8a_ff.pdf)
+- [Físico-Química](https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/fisico-quimica_3c_8a_ff.pdf)
+- [História](https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/historia_3c_8a_ff.pdf) (revisão de 4 de fevereiro de 2022, ainda o texto em vigor)
+- [Geografia](https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/3_ciclo/8_geografia.pdf)
 
-A matemática sobe ano a ano com as Aprendizagens Essenciais homologadas pelo Despacho n.º 8209/2021 (3.º, 4.º, 5.º, 6.º, 7.º e 8.º). O jogo treina sobretudo números e operações, em contexto de palco, e não cobre o programa completo de geometria, álgebra ou dados de cada ano.
+A matemática sobe ano a ano com as Aprendizagens Essenciais homologadas pelo Despacho n.º 8209/2021 (2.º a 8.º). O jogo treina números, operações, medida, geometria inicial, álgebra e dados em contexto de palco, e não substitui o programa inteiro de cada ano.
+
+O complemento oblíquo, que a consulta de 2026 põe no 8.º ano, saiu da lição de gramática. No texto de 2018 o que se trabalha aqui é o predicativo do complemento direto, as comparativas, as consecutivas e as concessivas. Entraram a sucessão ecológica, as catástrofes, o envelhecimento e os refugiados, que a AE de 2018 pede e o jogo ainda não tinha. A lista oficial de obras literárias (nove poemas, duas narrativas, um texto dramático) não está transformada em leituras dentro do jogo.
 
 Os três períodos do mapa usam a forma habitual do ano letivo (setembro–dezembro, janeiro–março, abril–junho). As datas oficiais do calendário escolar de 2026/2027 não foram confirmadas despacho a despacho.

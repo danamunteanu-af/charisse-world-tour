@@ -455,13 +455,13 @@
       ["Se a voz falhar, o que fica?", "A frase, se eu a disser como quem a pensa.", "Falar a sério ainda é cantar pela metade certa."]
     ]);
 
-    if (id === "pt-obliquo") return mix("dx-obl", "Onde está o complemento oblíquo, a oração completiva e o quantificador?", [
-      { id: "o", label: "Com «de» ou «a» a completar o verbo" },
+    if (id === "pt-obliquo") return mix("dx-obl", "Onde está o predicativo do complemento direto, a oração completiva e o quantificador?", [
+      { id: "o", label: "Predicativo do complemento direto" },
       { id: "c", label: "O que foi dito ou pensado" },
       { id: "q", label: "Quantidade" },
       { id: "n", label: "Nenhum destes" }
     ], {
-      o: ["Gosto de palco.", "Preciso de silêncio.", "Vou a casa cedo.", "Dependo de ensaio.", "Assisti ao filme inteiro.", "Lembrei-me da letra.", "Cheguei ao camarim.", "Aspiro a esse refrão."],
+      o: ["Acham a canção bonita.", "Consideram o refrão curto.", "Encontraram a sala vazia.", "Elegeram-na representante.", "Julgam o ensaio longo.", "Deixaram o público em silêncio.", "Tornaram o final mais breve.", "Viram a ponte difícil."],
       c: ["Disse que vinha.", "Penso que chega.", "Contou que cantou.", "Acho que fica.", "Prometeu que voltava.", "Duvido que chova.", "Espero que ouças.", "Julgo que basta."],
       q: ["Todos os fãs da fila.", "Muitos refrões.", "Alguns lugares vazios.", "Poucas luzes acesas.", "Cada verso.", "Vários microfones.", "Nenhum lugar marcado.", "Toda a banda."],
       n: ["O microfone espera.", "A sala tem duzentos lugares.", "CHARISSE entra.", "A luz acende-se.", "A mãe sorri.", "O comboio parte.", "A chuva começa.", "O pano abre."]
@@ -773,6 +773,30 @@
       p: ["Pesca.", "Cortar cortiça no montado.", "Apanha da azeitona.", "Uma vinha.", "Pastoreio.", "Extração de minério, ainda só a tirar da terra.", "Uma horta.", "Apicultura."],
       s: ["Uma fábrica de sumos.", "Uma fábrica de rolhas.", "Um estaleiro que constrói navios.", "Uma oficina que transforma madeira em móveis.", "Uma fábrica de conservas.", "A construção de um prédio.", "Uma refinaria.", "Uma fábrica de têxteis."],
       t: ["Um hotel.", "Um guia turístico.", "Uma professora.", "Um médico.", "Um motorista de autocarro.", "Uma loja.", "Um banco.", "Um concerto, como serviço ao público."]
+    });
+
+    if (id === "cn-equilibrio") return mix("dx-eq", "Que regresso da vida, ou que tipo de catástrofe?", [
+      { id: "p", label: "Sucessão primária" },
+      { id: "s", label: "Sucessão secundária" },
+      { id: "n", label: "Catástrofe natural" },
+      { id: "a", label: "Catástrofe causada por pessoas" }
+    ], {
+      p: ["Rocha nua, ainda sem solo.", "Os líquenes chegam primeiro.", "Não havia comunidade antes.", "O solo forma-se devagar.", "Começa numa ilha vulcânica nova.", "Os primeiros seres preparam o chão.", "Não há sementes de uma floresta antiga.", "A vida parte quase do zero."],
+      s: ["Depois de um incêndio, o solo ficou.", "A vegetação volta mais depressa.", "Havia já uma comunidade.", "As raízes e as sementes resistiram.", "Um campo abandonado enche-se de ervas.", "O chão não teve de nascer outra vez.", "A floresta pode regressar sem começar na rocha.", "O fogo passou e o solo continua."],
+      n: ["Um sismo derruba casas.", "Uma erupção cobre a encosta.", "Uma cheia leva a ponte.", "Um tsunami entra na costa.", "A origem não foi uma decisão humana.", "Um ciclone arranca telhados.", "A terra treme sem ninguém a mandar.", "Uma avalancha desce a serra."],
+      a: ["Um derrame de petróleo na costa.", "Desflorestação para abrir terreno.", "Um incêndio posto.", "Uma invasão biológica desequilibra o meio.", "Poluição que mata o rio.", "A causa está numa ação humana.", "Resíduos lançados sem tratamento.", "Uma espécie trazida que ocupa o lugar das outras."]
+    });
+
+    if (id === "ge-idade") return mix("dx-idade", "Que movimento ou que forma da população?", [
+      { id: "e", label: "Envelhecimento" },
+      { id: "r", label: "Rejuvenescimento" },
+      { id: "p", label: "Movimento pendular" },
+      { id: "f", label: "Refugiado" }
+    ], {
+      e: ["Há cada vez mais avós do que bebés.", "A esperança de vida sobe.", "O topo da pirâmide alarga-se.", "Muita gente passa dos 65 anos.", "Nascem poucos e vive-se mais anos.", "A população fica mais idosa.", "Faltam jovens para renovar as gerações.", "Os cuidados de saúde acompanham mais anos de vida."],
+      r: ["Nascem muitos bebés.", "A base da pirâmide alarga-se.", "A população fica mais jovem.", "Há mais crianças do que idosos.", "O índice de renovação sobe.", "Uma política favorece os nascimentos.", "A escola enche antes do lar.", "A geração nova é larga."],
+      p: ["Sai de manhã para o trabalho e volta à noite.", "Não muda o país onde mora.", "O comboio das 7 h está cheio nos dois sentidos.", "Estuda na cidade e dorme na vila.", "É um vai-e-vem do mesmo dia.", "A residência não muda.", "O movimento é diário, não uma mudança de vida.", "Volta a casa no fim do turno."],
+      f: ["Sai porque há guerra.", "Pede proteção noutro país.", "Não é um turista.", "Foge de perseguição.", "Não emigra só por um emprego.", "O regresso não é seguro.", "A saída é forçada.", "Procura asilo, não férias."]
     });
 
     if (id === "ge-dist") return mix("dx-dist", "Quilómetros no mapa, ou tempo e custo de lá chegar?", [

@@ -43,6 +43,7 @@
       duoBest: null,
       muted: false,
       offlineSaved: false,
+      howTo: false,
       day: { date: "", math: 0, quizOk: 0, steps: 0, style: 0, bonus: false },
       freshNote: ""
     };

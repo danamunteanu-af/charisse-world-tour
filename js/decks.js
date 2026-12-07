@@ -50,18 +50,18 @@
       why: "A entrevista recolhe. O comentário toma posição com razões. Citar sem nome apaga a outra pessoa.",
       translate: "Entrevista: pergunta e resposta. Comentário: posição + porque. Citação: quem disse.",
       explains: ["Sem «porque», a opinião fica solta.", "A fonte é o nome de quem falou.", "Planificar é ordenar antes de escrever."] }),
-    concept({ id: "pt-conj", subject: "pt", year: 8, lab: "sort", prereq: ["pt-escrita"], title: "Para quê, embora, tão que", strand: "Gramática",
-      ae: "Conjunções finais, concessivas, consecutivas e completivas. Conjuntivo.",
-      discover: "Umas palavras dizem o objetivo. Outras dizem «mesmo assim». Outras dizem a consequência. O verbo às vezes muda de forma.",
-      why: "A conjunção mostra a relação. «Para que» é finalidade e pede conjuntivo. «Embora» concede e pede conjuntivo. «Tão… que» é consequência. «Disse que» completa o que foi dito.",
-      translate: "Final: para que, a fim de que. Concessiva: embora, ainda que. Consecutiva: tão… que. Completiva: que, depois de dizer ou achar.",
-      explains: ["Pergunta «para quê?» na finalidade.", "Embora + esteja, não embora + está.", "Tão cansada que parou: a segunda parte é o resultado."] }),
-    concept({ id: "pt-obliquo", subject: "pt", year: 8, lab: "sort", prereq: ["pt-conj"], title: "Gosto de palco", strand: "Gramática",
-      ae: "Complemento oblíquo, oração completiva e quantificador.",
-      discover: "«Gostar» fica incompleto sem o «de». «Dizer» fica incompleto sem o que foi dito.",
-      why: "O complemento oblíquo completa o verbo com preposição. A oração completiva completa verbos como dizer e achar. Quantificadores dizem a quantidade: todos, muitos, alguns.",
-      translate: "de palco = complemento oblíquo. Disse que… = oração substantiva completiva. Todos, muitos, poucos = quantificadores.",
-      explains: ["Tira o grupo e vê se a frase fica manca.", "A preposição é a pista do oblíquo.", "Todos não é uma conjunção."] }),
+    concept({ id: "pt-conj", subject: "pt", year: 8, lab: "sort", prereq: ["pt-escrita"], title: "Mais do que, embora, tão que", strand: "Gramática",
+      ae: "AE de 2018: conjunções comparativas, consecutivas e concessivas. Oração completiva. Conjuntivo.",
+      discover: "Umas frases comparam. Outras dizem «mesmo assim». Outras dizem o resultado. E há as que contam o que alguém disse.",
+      why: "«Mais… do que» e «tão… como» comparam. «Embora» concede e pede conjuntivo. «Tão… que» é a consequência. «Disse que» é a oração completiva.",
+      translate: "Comparativa: mais do que, tão como. Concessiva: embora, ainda que. Consecutiva: tão… que. Completiva: que, depois de dizer ou achar.",
+      explains: ["Comparar não é dizer o objetivo.", "Embora + esteja, não embora + está.", "Tão cansada que parou: a segunda parte é o resultado."] }),
+    concept({ id: "pt-obliquo", subject: "pt", year: 8, lab: "sort", prereq: ["pt-conj"], title: "Acham a canção bonita", strand: "Gramática",
+      ae: "AE de 2018: predicativo do complemento direto, oração completiva e quantificador.",
+      discover: "«Acham a canção» fica incompleto no juízo. «Bonita» diz como acham a canção. «Dizer» pede o que foi dito.",
+      why: "O predicativo do complemento direto qualifica o complemento direto: acham a canção bonita. A oração completiva completa verbos como dizer e achar que. Quantificadores dizem a quantidade: todos, muitos, alguns, nenhum.",
+      translate: "bonita, em «acham a canção bonita», é predicativo do complemento direto. Disse que… = oração substantiva completiva. Todos e alguns = quantificadores.",
+      explains: ["Bonita não é o complemento direto. A canção é.", "Tira «bonita» e o juízo desaparece.", "Todos não é uma conjunção."] }),
     concept({ id: "pt-varia", subject: "pt", year: 8, lab: "sort", prereq: ["pt-obliquo"], title: "Como se fala, onde se fala", strand: "Variação",
       ae: "Variação social da língua portuguesa.",
       discover: "No palco formal dizes «está». No camarim, com a banda, podes dizer «tá». Nenhuma das duas é um erro de pessoa: muda a situação.",
@@ -162,20 +162,26 @@
       translate: "Água: evaporação, condensação, precipitação. Carbono e oxigénio passam pela fotossíntese e pela respiração.",
       explains: ["Precipitação aqui é chuva, não o sólido da química.", "A folha iluminada liberta oxigénio.", "O vapor não é o fim da história."] }),
     concept({ id: "cn-sust", subject: "cn", year: 8, lab: "sort", prereq: ["cn-ciclo"], title: "Procurar não é extrair", strand: "Sustentabilidade",
-      ae: "Recursos, prospeção, exploração e áreas protegidas.",
+      ae: "AE de 2018: recursos, prospeção, exploração, áreas protegidas e resíduos.",
       discover: "Uma equipa estuda o terreno. Outra abre a mina. São momentos diferentes. Usar tudo hoje deixa o depois vazio.",
-      why: "Prospeção procura. Exploração extrai. Sustentável é usar sem esgotar. A Peneda-Gerês é o parque nacional de Portugal continental.",
+      why: "Prospeção procura. Exploração extrai. Sustentável é usar sem esgotar. A Peneda-Gerês é o parque nacional de Portugal continental. Os resíduos e a água também se gerem.",
       translate: "Prospeção ≠ exploração. Área protegida: regras para guardar a natureza.",
       explains: ["Estudar não é ainda produzir.", "Sustentável não é «não usar nada».", "Um parque de estacionamento não é uma área protegida."] }),
+    concept({ id: "cn-equilibrio", subject: "cn", year: 8, lab: "sort", prereq: ["cn-sust"], title: "Depois do fogo, o que volta", strand: "Equilíbrio",
+      ae: "AE de 2018: sucessão ecológica, catástrofes naturais e antrópicas, poluição e invasões.",
+      discover: "Uma rocha nua começa do zero. Um terreno queimado ainda tem solo. Um sismo não é a mesma coisa que um derrame.",
+      why: "Sucessão primária: não havia solo, os líquenes chegam primeiro. Sucessão secundária: o solo ficou, a vida volta mais depressa. Catástrofe natural: sismo, erupção, cheia. Catástrofe antrópica: poluição, desflorestação, incêndio posto, invasão biológica.",
+      translate: "Primária ≠ secundária. Natural ≠ causada por pessoas. Invasão biológica é uma espécie que chega e desequilibra.",
+      explains: ["Líquene na rocha nua é o princípio, não o fim.", "O solo que fica acelera o regresso.", "Um incêndio posto não é um sismo."] }),
 
     concept({ id: "fq-estados", subject: "fq", year: 8, lab: "sort", prereq: [], title: "Perto ou à solta", strand: "Modelo corpuscular",
       ae: "Sólidos, líquidos e gases pelo movimento das partículas.",
       discover: "As mesmas partículas, três jeitos. Umas quase não saem do lugar. Outras escorregam. Outras ocupam a sala toda.",
-      why: "No sólido estão próximas e vibram. No líquido estão próximas e mudam de lugar. No gás estão longe e movem-se com muita liberdade.",
+      why: "No sólido estão próximas e vibram. No líquido estão próximas e mudam de lugar. No gás estão longe e movem-se com muita liberdade. Num gás, temperatura, volume e pressão mudam uns com os outros.",
       translate: "Sólido: forma e volume próprios. Líquido: volume próprio, forma do recipiente. Gás: forma e volume do recipiente.",
       explains: ["Longe e depressa: gás.", "Forma que se aguenta sozinha: sólido.", "O líquido não é um gás só por estar num copo."] }),
     concept({ id: "fq-atomo", subject: "fq", year: 8, lab: "order", prereq: ["fq-estados"], title: "O que torna o átomo neutro", strand: "Átomo",
-      ae: "Protões, eletrões, elemento químico.",
+      ae: "AE de 2018: protões, eletrões, elemento, molécula e ião.",
       discover: "Um átomo calmo não puxa nem empurra no total. Há peças positivas e peças negativas.",
       why: "Protões são positivos. Eletrões são negativos. Neutro significa o mesmo número dos dois. O número de protões diz o elemento.",
       translate: "N.º de protões = elemento. Neutro: protões = eletrões. Neutrões não entram na carga.",
@@ -297,11 +303,17 @@
       translate: "Fábrica de sumos já é secundário. Hotel é terciário. Pesca é primário.",
       explains: ["Transformar não é o mesmo que apanhar.", "Sustentável não é turismo sem limite.", "Serviço não produz o objeto como a fábrica."] }),
     concept({ id: "ge-dist", subject: "ge", year: 8, lab: "sort", prereq: ["ge-set"], title: "Perto em quilómetros, longe em horas", strand: "Transportes",
-      ae: "Distância absoluta, distância relativa e acessibilidade.",
+      ae: "AE de 2018: distância absoluta, distância relativa, acessibilidade e escolha do transporte.",
       discover: "Dois sítios a 10 km. O autocarro demora uma hora e custa caro. No mapa parecem perto.",
       why: "Absoluta: quilómetros. Relativa: tempo ou custo. Acessibilidade: facilidade de chegar. O modo escolhe-se pelo fim da viagem.",
       translate: "10 km não decidem sozinhos. Metro, a pé ou avião dependem da distância e do objetivo.",
-      explains: ["Preço é relativo.", "Quilómetros são absolutos.", "Teletrabalho pode tornar uma viagem desnecessária, sem encurtar o mapa."] })
+      explains: ["Preço é relativo.", "Quilómetros são absolutos.", "Teletrabalho pode tornar uma viagem desnecessária, sem encurtar o mapa."] }),
+    concept({ id: "ge-idade", subject: "ge", year: 8, lab: "sort", prereq: ["ge-dist"], title: "Quem envelhece, quem chega", strand: "Estrutura",
+      ae: "AE de 2018: envelhecimento, rejuvenescimento, esperança de vida, refugiados e movimento pendular.",
+      discover: "Uma população pode ter muitos avós ou muitos bebés. Há quem saia de manhã e volte à noite. Há quem fuja de uma guerra.",
+      why: "Envelhecimento: mais gente idosa, a esperança de vida sobe. Rejuvenescimento: a base da pirâmide alarga-se. Movimento pendular: ir e voltar no mesmo dia. Refugiado: sai por perseguição ou guerra, não é o mesmo que emigrar por trabalho.",
+      translate: "Esperança de vida é a média de anos. Pendular não muda o país de residência. Refugiado não é turista.",
+      explains: ["Muitos bebés rejuvenescem a pirâmide.", "Ir ao trabalho e voltar não é emigração.", "Refugiado é uma proteção, não um setor de atividade."] })
   ];
 
   function sortItem(id, prompt, zones, pieces, easy) {
@@ -415,13 +427,13 @@
       return out;
     }
     if (id === "pt-conj") {
-      var finals = ["Ensaio para que a voz chegue ao fundo.", "Treina a fim de que o refrão assente.", "Fala baixo para que o coro se ouça."];
+      var finals = ["A nota é mais alta do que o coro.", "Canta tão alto como o piano.", "O ensaio foi menos longo do que o concerto."];
       var conc = ["Embora esteja nervosa, entra.", "Ainda que o foco falhe, canta.", "Mesmo que a sala esteja fria, fica."];
       var cons = ["Ficou tão cansada que parou.", "A nota foi tão alta que a sala se calou.", "Havia tanto fumo que não se via o fundo."];
       var comp = ["Disse que o ensaio correu bem.", "Acho que o bis é cedo.", "Contou que a voz voltou."];
       for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) for (k = 0; k < 3; k++) for (var c4 = 0; c4 < 3; c4++) {
         out.push(sortItem("ptj-" + i + j + k + c4, "Que relação é esta?", [
-          { id: "f", label: "Finalidade" }, { id: "c", label: "Concessão" }, { id: "q", label: "Consequência" }, { id: "p", label: "O que foi dito" }
+          { id: "f", label: "Comparação" }, { id: "c", label: "Concessão" }, { id: "q", label: "Consequência" }, { id: "p", label: "O que foi dito" }
         ], [
           { id: "f", label: finals[i], correct: "f" },
           { id: "c", label: conc[j], correct: "c" },
@@ -432,13 +444,13 @@
       return out;
     }
     if (id === "pt-obliquo") {
-      var obl = ["Gosto de palco.", "Preciso de silêncio.", "Vou a casa cedo.", "Dependo de ensaio."];
+      var obl = ["Acham a canção bonita.", "Consideram o refrão curto.", "Encontraram a sala vazia.", "Elegeram-na representante."];
       var complet = ["Disse que vinha.", "Penso que chega.", "Contou que cantou.", "Acho que fica."];
       var quant = ["Todos os fãs.", "Muitos refrões.", "Alguns lugares.", "Poucas luzes."];
       var other = ["O microfone espera.", "A sala tem 200 lugares.", "CHARISSE entra.", "A luz acende-se."];
       for (i = 0; i < 4; i++) {
-        out.push(sortItem("pto-" + i, "Onde está o complemento oblíquo, a completiva e o quantificador?", [
-          { id: "o", label: "Com «de» ou «a» a completar" }, { id: "c", label: "O que foi dito ou pensado" }, { id: "q", label: "Quantidade" }, { id: "n", label: "Nenhum destes" }
+        out.push(sortItem("pto-" + i, "Onde está o predicativo do complemento direto, a completiva e o quantificador?", [
+          { id: "o", label: "Predicativo do complemento direto" }, { id: "c", label: "O que foi dito ou pensado" }, { id: "q", label: "Quantidade" }, { id: "n", label: "Nenhum destes" }
         ], [
           { id: "o", label: obl[i], correct: "o" },
           { id: "c", label: complet[i], correct: "c" },
