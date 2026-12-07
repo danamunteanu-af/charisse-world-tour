@@ -20,7 +20,7 @@
   }
 
   var CONCEPTS = [
-    concept({ id: "pt-facto", subject: "pt", year: 8, lab: "sort", prereq: [], title: "Fato ou opinião", strand: "Oralidade",
+    concept({ id: "pt-facto", subject: "pt", year: 8, lab: "sort", prereq: [], title: "Facto ou opinião", strand: "Oralidade",
       ae: "Distinguir facto de opinião e reconhecer um argumento.",
       discover: "No camarim há frases coladas no espelho. Umas dão para verificar. Outras são gosto. Ainda não usamos a palavra opinião.",
       why: "Um facto confirma-se. Uma opinião é um juízo: outra pessoa pode pensar o contrário sem nenhum dos dois estar a contar mal.",
@@ -449,7 +449,7 @@
       return out;
     }
     if (id === "pt-varia") {
-      var informal = ["Tá fixe.", "Bora ensaiar.", "Curtiste o refrão?", "A voz tá boa."];
+      var informal = ["Tá fixe.", "Bora ensaiar.", "Gostaste do refrão?", "A voz tá boa."];
       var formal = ["Está bem.", "Vamos ensaiar.", "Gostou do refrão?", "A voz está boa."];
       for (i = 0; i < 4; i++) {
         out.push(sortItem("ptv-" + i, "Camarim com amigos, ou entrevista na escola?", [

@@ -389,7 +389,7 @@
     if (id === "filas") return "Certo! As regletas estão iguais às filas." + again;
     if (id === "repartir") return "Certo! As partes estão iguais, uma para cada pessoa." + again;
     if (id === "decimais") return "Certo! As regletas batem certo com o preço." + again;
-    if (id === "fracoes") return "Certo! As brancas cobrem a fração direitinha." + again;
+    if (id === "fracoes") return "Certo! As brancas cobrem a fração, certinhas." + again;
     if (id === "proporcao") return "Certo! Os comboios estão iguais aos gelos da receita." + again;
     if (id === "misterio" || id === "balanca") return "Certo! Os comboios batem certo com a conta." + again;
     if (id === "area") return "Certo! As filas de regletas estão iguais ao chão." + again;

@@ -257,7 +257,7 @@
       if (rec.confident && !state.math.grades[focusGrade()].celebrated) {
         state.math.grades[focusGrade()].celebrated = true;
         var ng = focusGrade() < 8 ? focusGrade() + 1 : null;
-        celebrate(focusGrade() + "º ano à vontade", "Podes continuar a brincar neste ano. O próximo já está aberto, quando quiseres.", ng);
+        celebrate(focusGrade() + ".º ano à vontade", "Podes continuar a brincar neste ano. O próximo já está aberto, quando quiseres.", ng);
       } else if (rec.tierMsg) ui.toast = rec.tierMsg;
     } else {
       state.day.math += 1;
@@ -266,7 +266,7 @@
       ui.duo.shine[ui.duo.turn] += 1;
       ui.duo.fans = (ui.duo.fans || 0) + fans;
     }
-    log((fromDuo ? "Dupla · " : "Conta certa · ") + (fromDuo ? ui.duo.turn : gameLabel(box.game)) + " · " + focusGrade() + "º");
+    log((fromDuo ? "Dupla · " : "Conta certa · ") + (fromDuo ? ui.duo.turn : gameLabel(box.game)) + " · " + focusGrade() + ".º");
     awardBadges();
     maybeBonus();
     if (up.levelUp) celebrate(up.name, "Subiste de nível. A digressão ouve-te.");
@@ -517,7 +517,7 @@
   function overlay() {
     if (!ui.celebrate) return "";
     var c = ui.celebrate;
-    var extra = c.nextGrade ? '<button class="btn gold" data-act="open-grade" data-grade="' + c.nextGrade + '">Experimentar o ' + c.nextGrade + "º ano</button>" : "";
+    var extra = c.nextGrade ? '<button class="btn gold" data-act="open-grade" data-grade="' + c.nextGrade + '">Experimentar o ' + c.nextGrade + ".º ano</button>" : "";
     return '<div class="overlay"><div class="card"><p class="kicker">Aconteceu</p><h2>' + esc(c.title) + "</h2><p>" + esc(c.text) + '</p><div class="row" style="justify-content:center">' +
       extra + '<button class="btn" data-act="close-cele">Continuar</button></div></div></div>';
   }
@@ -527,7 +527,7 @@
     return shell(
       '<section class="hero-intro"><p class="kicker">Sem notas · sem pressa</p>' +
       "<h1>O palco é teu, Charisse.</h1>" +
-      '<p class="lede">Cada conta certa acende um foco. Cada passo pequeno abre uma paragem nova, do 3º ano até ao 8º, e pelas disciplinas deste ano. Não há reprovação. Se a conta ainda não estiver certa, há uma pista e outra tentativa.</p>' +
+      '<p class="lede">Cada conta certa acende um foco. Cada passo pequeno abre uma paragem nova, do 3.º ano até ao 8.º, e pelas disciplinas deste ano. Não há reprovação. Se a conta ainda não estiver certa, há uma pista e outra tentativa.</p>' +
       '<div class="grid-2"><div class="card">' + avatar(state.look) +
       "<p>Escolhe a pele e a cor do cabelo. O resto do guarda-roupa abre-se com os fãs.</p>" +
       '<div class="swatches">' + skins.map(function (col, i) {
@@ -565,7 +565,7 @@
       questRow("Um look ou uma canção", d.style ? 1 : 0, 1) +
       (d.bonus ? '<p class="good">O dia já deu bónus. Podes continuar à vontade.</p>' : '<p class="fine">São convites, não deveres. Uma já chega para o dia brilhar.</p>') +
       "</div><div class=\"card\" style=\"margin-top:12px\"><h3>Perto de ti</h3><p>" +
-      (period ? "Estás no " + period + "º período. Neste troço: " + lit + " de " + inPeriod.length + " luzes." : "É verão. O mapa do ano fica guardado, sem relógio a apertar.") +
+      (period ? "Estás no " + period + ".º período. Neste troço: " + lit + " de " + inPeriod.length + " luzes." : "É verão. O mapa do ano fica guardado, sem relógio a apertar.") +
       "</p>" + (next ? '<button class="btn gold" data-act="open-stop" data-id="' + next.id + '">Próximo passo · ' + esc(next.title) + "</button>" : "<p>O mapa deste ano está aceso.</p>") +
       '<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="go" data-screen="setlist">Setlist</button><button class="btn ghost" data-act="go" data-screen="badges">Medalhas</button></div></div></div></section>'
     );
@@ -600,16 +600,16 @@
     for (var i = 3; i <= 8; i++) {
       var info = state.math.grades[i];
       var open = gradeUnlocked(i);
-      grades += '<button class="grade' + (i === g ? " on" : "") + '" data-act="focus" data-grade="' + i + '"' + (open ? "" : " disabled") + "><b>" + i + "º</b><span><span class=\"bar\"><span style=\"width:" + meter(info) + '%"></span></span><small class="fine">' +
-        (info.confident ? "à vontade" : open ? meter(info) + "% do conforto · degrau " + (info.tier + 1) : "abre quando o " + (i - 1) + "º ficar confortável") +
+      grades += '<button class="grade' + (i === g ? " on" : "") + '" data-act="focus" data-grade="' + i + '"' + (open ? "" : " disabled") + "><b>" + i + ".º</b><span><span class=\"bar\"><span style=\"width:" + meter(info) + '%"></span></span><small class="fine">' +
+        (info.confident ? "à vontade" : open ? meter(info) + "% do conforto · degrau " + (info.tier + 1) : "abre quando o " + (i - 1) + ".º ficar confortável") +
         "</small></span><span>" + (info.confident ? "★" : open ? "→" : "·") + "</span></button>";
     }
     var games = M.GAMES.map(function (game) {
       return '<button class="game" data-act="play" data-game="' + game.id + '"><small>' + esc(game.tag) + "</small><b>" + esc(game.nome) + "</b><span>" + esc(game.vibe) + "</span></button>";
     }).join("");
     return shell('<section class="screen"><p class="kicker">Matemática primeiro</p><h2>Contas com música à volta</h2>' +
-      '<p class="lede">Começas no 3º ano, mesmo que na escola vás no 8º. A dificuldade sobe quando acertas com folga, e desce se precisares. Errar não fecha a porta.</p>' +
-      '<div class="grid-2"><div class="card"><h3>Ano em palco: ' + g + 'º</h3><p>' + esc(M.GRADE_INFO[g].foco) + "</p>" + grades +
+      '<p class="lede">Começas no 3.º ano, mesmo que na escola vás no 8.º. A dificuldade sobe quando acertas com folga, e desce se precisares. Errar não fecha a porta.</p>' +
+      '<div class="grid-2"><div class="card"><h3>Ano em palco: ' + g + '.º</h3><p>' + esc(M.GRADE_INFO[g].foco) + "</p>" + grades +
       '<p class="fine">À vontade: 16 contas à primeira, no degrau 3 ou 4, com folga nas últimas. Podes repetir o ano quanto quiseres.</p></div>' +
       '<div class="games">' + games + "</div></div></section>");
   }
@@ -656,11 +656,11 @@
     if (box.over) {
       return shell('<section class="screen problem card light"><p class="kicker">' + esc(gameLabel(box.game)) + "</p><h2>Fim deste ensaio</h2><p>" +
         box.first + " à primeira, em " + box.total + " contas. Ganhaste " + box.fans + " fãs neste ensaio.</p>" +
-        '<p>Conforto no ' + focusGrade() + "º ano: " + meter(state.math.grades[focusGrade()]) + "%.</p>" +
+        '<p>Conforto no ' + focusGrade() + ".º ano: " + meter(state.math.grades[focusGrade()]) + "%.</p>" +
         '<div class="row"><button class="btn" data-act="play" data-game="' + box.game + '">Outra vez</button><button class="btn ghost" data-act="go" data-screen="stage">Palco</button></div></section>');
     }
     var p = box.problem;
-    return shell('<section class="screen problem"><p class="kicker">' + esc(gameLabel(box.game)) + " · " + focusGrade() + "º ano · " + box.n + "/" + box.total + "</p>" +
+    return shell('<section class="screen problem"><p class="kicker">' + esc(gameLabel(box.game)) + " · " + focusGrade() + ".º ano · " + box.n + "/" + box.total + "</p>" +
       '<div class="card light">' + problemCard(p, box, false) + "</div></section>");
   }
   function renderSubjects() {
@@ -673,7 +673,7 @@
       }).join("");
       return '<section class="card" style="margin-bottom:12px"><h3 style="color:' + sub.cor + '">' + esc(sub.nome) + "</h3><p>" + esc(sub.curto) + " · " + done + "/" + steps.length + '</p><div class="pearls">' + list + "</div></section>";
     }).join("");
-    return shell('<section class="screen"><p class="kicker">8º ano · bastidores</p><h2>Entrevistas curtas</h2><p class="lede">Cada paragem tem três perguntas, em linguagem simples. Se falhares, fica uma pista. A paragem acende quando as três estão certas, mesmo que precises de ajuda.</p>' + blocks + "</section>");
+    return shell('<section class="screen"><p class="kicker">8.º ano · bastidores</p><h2>Entrevistas curtas</h2><p class="lede">Cada paragem tem três perguntas, em linguagem simples. Se falhares, fica uma pista. A paragem acende quando as três estão certas, mesmo que precises de ajuda.</p>' + blocks + "</section>");
   }
   function renderQuiz() {
     var quiz = ui.quiz;
@@ -740,7 +740,7 @@
     var rows = "";
     for (var g = 3; g <= 8; g++) {
       var info = state.math.grades[g];
-      rows += "<tr><td>" + g + "º ano</td><td>" + (info.confident ? "à vontade" : gradeUnlocked(g) ? "a praticar · degrau " + (info.tier + 1) : "ainda fechado") +
+      rows += "<tr><td>" + g + ".º ano</td><td>" + (info.confident ? "à vontade" : gradeUnlocked(g) ? "a praticar · degrau " + (info.tier + 1) : "ainda fechado") +
         "</td><td>" + info.firstTry + " à primeira</td><td>" + info.correct + " certas</td><td>" + meter(info) + "%</td></tr>";
     }
     var subs = C.SUBJECTS.map(function (sub) {
@@ -754,14 +754,14 @@
     }).join("") || "<li>Ainda não há ensaios guardados neste aparelho.</li>";
     var duo = state.duoBest ? "<p>Última dupla: Charisse " + state.duoBest.charisse + " brilhos, mãe " + state.duoBest.mom + " brilhos, " + state.duoBest.fans + " fãs juntos.</p>" : "<p>Ainda não houve desafio a dois neste aparelho.</p>";
     return shell('<section class="screen mom"><p class="kicker">Vista da mãe</p><h2>Como vai a digressão</h2>' +
-      '<div class="grid-2"><div class="card"><dl><dt>Fãs</dt><dd>' + state.fans + " · " + esc(levelName()) + "</dd><dt>Série</dt><dd>" + state.streak.n + " dias · melhor " + state.streak.best + " · corações de pausa " + state.streak.freezes + "</dd><dt>Matemática agora</dt><dd>" + focusGrade() + "º ano. " + esc(M.GRADE_INFO[focusGrade()].foco) + "</dd></dl>" +
+      '<div class="grid-2"><div class="card"><dl><dt>Fãs</dt><dd>' + state.fans + " · " + esc(levelName()) + "</dd><dt>Série</dt><dd>" + state.streak.n + " dias · melhor " + state.streak.best + " · corações de pausa " + state.streak.freezes + "</dd><dt>Matemática agora</dt><dd>" + focusGrade() + ".º ano. " + esc(M.GRADE_INFO[focusGrade()].foco) + "</dd></dl>" +
       '<button class="btn" data-act="duo">Desafio da mãe · 5 minutos</button><p class="fine">Passam o microfone à vez, no nível de matemática dela. No fim os dois brilham. Não há derrota.</p>' + duo + "</div>" +
       '<div class="card"><h3>Matemática, ano a ano</h3><table><tbody>' + rows + "</tbody></table></div></div>" +
       '<div class="card" style="margin-top:12px">' + window.TourLesson.momBits(state) + '<h3>Outras disciplinas</h3><ul>' + subs + "</ul><h3>Últimos passos</h3><ul>" + recent + "</ul>" +
       (ui.confirmReset
         ? '<p>Isto apaga os fãs e o mapa guardados neste computador.</p><button class="btn" data-act="reset-yes">Apagar mesmo</button> <button class="btn ghost" data-act="reset-no">Cancelar</button>'
         : '<button class="btn ghost" data-act="reset">Recomeçar neste aparelho</button>') +
-      '<p class="fine">Os passos seguem as Aprendizagens Essenciais da DGE para o 8º ano, e a matemática sobe desde o 3º com base nas AE de cada ano (Despacho n.º 8209/2021). O jogo pratica sobretudo números e operações, não o programa inteiro de geometria. O progresso fica só neste navegador.</p></div></section>');
+      '<p class="fine">Os passos seguem as Aprendizagens Essenciais da DGE para o 8.º ano, e a matemática sobe desde o 3.º com base nas AE de cada ano (Despacho n.º 8209/2021). O jogo pratica sobretudo números e operações, não o programa inteiro de geometria. O progresso fica só neste navegador.</p></div></section>');
   }
   function renderDuo() {
     if (!ui.duo) return renderMom();

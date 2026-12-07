@@ -1,8 +1,8 @@
 /* Adaptive arithmetic for Charisse's World Tour.
    Grade bands follow DGE Aprendizagens Essenciais (math, Despacho n.º 8209/2021):
-   3º–4º naturais, dinheiro e decimais; 5º racionais, percentagens e potências;
-   6º proporção, média e potências; 7º inteiros e equações do 1.º grau;
-   8º notação científica, Pitágoras, função afim (leve) e probabilidade.
+   3.º–4.º naturais, dinheiro e decimais; 5.º racionais, percentagens e potências;
+   6.º proporção, média e potências; 7.º inteiros e equações do 1.º grau;
+   8.º notação científica, Pitágoras, função afim (leve) e probabilidade.
    Practice stays light and random, and only climbs when she is comfortable. */
 (function (root) {
   "use strict";
@@ -616,12 +616,12 @@
   ];
 
   var GRADE_INFO = {
-    3: { nome: "3º ano", foco: "Somas, subtrações, tabuadas curtas e trocos em euros inteiros." },
-    4: { nome: "4º ano", foco: "Números maiores, multiplicar, dividir e preços com cêntimos." },
-    5: { nome: "5º ano", foco: "Frações de uma quantia, percentagens redondas e potências pequenas." },
-    6: { nome: "6º ano", foco: "Proporções, médias e potências da mesma base." },
-    7: { nome: "7º ano", foco: "Números inteiros no saldo e equações pequeninas com uma letra." },
-    8: { nome: "8º ano", foco: "Notação científica, diagonal do palco, probabilidade e a parte fixa de uma função afim." }
+    3: { nome: "3.º ano", foco: "Somas, subtrações, tabuadas curtas e trocos em euros inteiros." },
+    4: { nome: "4.º ano", foco: "Números maiores, multiplicar, dividir e preços com cêntimos." },
+    5: { nome: "5.º ano", foco: "Frações de uma quantia, percentagens redondas e potências pequenas." },
+    6: { nome: "6.º ano", foco: "Proporções, médias e potências da mesma base." },
+    7: { nome: "7.º ano", foco: "Números inteiros no saldo e equações pequeninas com uma letra." },
+    8: { nome: "8.º ano", foco: "Notação científica, diagonal do palco, probabilidade e a parte fixa de uma função afim." }
   };
 
   root.TourMath = {

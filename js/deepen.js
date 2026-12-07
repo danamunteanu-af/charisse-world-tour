@@ -471,7 +471,7 @@
       { id: "i", label: "Entre amigos" },
       { id: "f", label: "Situação formal" }
     ], {
-      i: ["Tá fixe.", "Bora ensaiar.", "Curtiste o refrão?", "A voz tá boa.", "Depois a gente vê.", "Nem pensei, saiu.", "Tás onde?", "Manda o ficheiro.", "Que seco, esse fim.", "Bora embora.", "Tá-se.", "Não stresses."],
+      i: ["Tá fixe.", "Bora ensaiar.", "Gostaste do refrão?", "A voz tá boa.", "Depois logo se vê.", "Nem pensei, saiu.", "Tás onde?", "Manda o ficheiro.", "Que seco, esse fim.", "Bora embora.", "Tá-se.", "Não stresses."],
       f: ["Está bem.", "Vamos ensaiar.", "Gostou do refrão?", "A voz está boa.", "Logo combinamos.", "Não pensei, saiu assim.", "Onde está?", "Pode enviar o ficheiro?", "O final ficou seco.", "Vamos embora.", "Está combinado.", "Não se preocupe."]
     });
 
@@ -644,7 +644,7 @@
       ["A mesma água condensa numa tampa fria", "As gotas são a água que saiu", "Se as recolhes, a massa volta", "Mudou de sítio, não de existência"],
       ["Parte um giz", "Há mais bocados", "A massa dos bocados soma a do giz", "Partir não é fazer desaparecer"],
       ["Numa equação acertada", "Cada elemento aparece dos dois lados", "O número de átomos coincide", "A massa também"],
-      ["Esqueces um gás no lado dos produtos", "A conta dos átomos falha", "Parece que a massa sumiu", "O gás é que não foi contado"],
+      ["Esqueces um gás no lado dos produtos", "A conta dos átomos falha", "Parece que a massa desapareceu", "O gás é que não foi contado"],
       ["A ferrugem parece aparecer do nada", "O ferro reagiu com oxigénio do ar", "O sólido fica mais pesado se nada sair", "O oxigénio entrou na conta"],
       ["Guardas gelo num copo fechado", "O gelo derrete", "Continua a ser água", "A massa não muda com a fusão"],
       ["O copo aberto com gelo", "Se houver evaporação, a massa do copo desce", "A água não deixou de existir", "Está no ar da sala"],

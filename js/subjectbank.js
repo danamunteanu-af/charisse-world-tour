@@ -9,7 +9,7 @@
   function topic(spec) { return spec; }
 
   var TOPICS = [
-    topic({ id: "pt-facto", subject: "pt", title: "Fato ou opinião", ae: "Oralidade e Leitura: distinguir facto de opinião.",
+    topic({ id: "pt-facto", subject: "pt", title: "Facto ou opinião", ae: "Oralidade e Leitura: distinguir facto de opinião.",
       discover: "No camarim há frases no espelho. Umas dão para verificar. Outras são gosto. Ainda não há a palavra opinião.",
       translate: "Facto verifica-se. Opinião é um juízo: pode haver outro, sem nenhum dos dois ser um número.",
       sort: { prompt: "Separa as frases.", zones: [{ id: "f", label: "Dá para verificar" }, { id: "o", label: "É um juízo" }],

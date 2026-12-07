@@ -30,7 +30,7 @@
 
   var STEPS = [
     {
-      id: "pt-fato", subject: "pt", title: "Fato ou opinião",
+      id: "pt-fato", subject: "pt", title: "Facto ou opinião",
       ae: "Oralidade e Leitura: distinguir facto de opinião.",
       frame: "Entrevista de bastidores",
       questions: [
@@ -400,15 +400,15 @@
   ];
 
   var PERIODS = [
-    { id: 1, nome: "1º período", alcunha: "Aquecimento", quando: "setembro a dezembro" },
-    { id: 2, nome: "2º período", alcunha: "Refrão", quando: "janeiro a março" },
-    { id: 3, nome: "3º período", alcunha: "Bis final", quando: "abril a junho" }
+    { id: 1, nome: "1.º período", alcunha: "Aquecimento", quando: "setembro a dezembro" },
+    { id: 2, nome: "2.º período", alcunha: "Refrão", quando: "janeiro a março" },
+    { id: 3, nome: "3.º período", alcunha: "Bis final", quando: "abril a junho" }
   ];
 
   function mathStop(id, period, grade, mode) {
     var info = mode === "confident"
-      ? { title: "À-vontade no " + grade + "º", blurb: "Esta luz acende quando o " + grade + "º ano fica confortável." }
-      : { title: "Contas do " + grade + "º ano", blurb: "Seis contas certas neste ano, no teu ritmo." };
+      ? { title: "À-vontade no " + grade + ".º", blurb: "Esta luz acende quando o " + grade + ".º ano fica confortável." }
+      : { title: "Contas do " + grade + ".º ano", blurb: "Seis contas certas neste ano, no teu ritmo." };
     return { id: id, kind: "math", period: period, grade: grade, mode: mode, title: info.title, blurb: info.blurb, subject: "math" };
   }
 
@@ -553,12 +553,12 @@
     { id: "fans200", nome: "Duzentos fãs", desc: "Já se ouve o refrão lá atrás." },
     { id: "mapa10", nome: "Dez luzes", desc: "Dez paragens acesas no mapa do ano." },
     { id: "duo", nome: "Dupla de palco", desc: "Jogaste os cinco minutos com a mãe." },
-    { id: "g3", nome: "3º à vontade", desc: "O 3º ano ficou confortável." },
-    { id: "g4", nome: "4º à vontade", desc: "O 4º ano ficou confortável." },
-    { id: "g5", nome: "5º à vontade", desc: "O 5º ano ficou confortável." },
-    { id: "g6", nome: "6º à vontade", desc: "O 6º ano ficou confortável." },
-    { id: "g7", nome: "7º à vontade", desc: "O 7º ano ficou confortável." },
-    { id: "g8", nome: "8º à vontade", desc: "O 8º ano ficou confortável." }
+    { id: "g3", nome: "3.º à vontade", desc: "O 3.º ano ficou confortável." },
+    { id: "g4", nome: "4.º à vontade", desc: "O 4.º ano ficou confortável." },
+    { id: "g5", nome: "5.º à vontade", desc: "O 5.º ano ficou confortável." },
+    { id: "g6", nome: "6.º à vontade", desc: "O 6.º ano ficou confortável." },
+    { id: "g7", nome: "7.º à vontade", desc: "O 7.º ano ficou confortável." },
+    { id: "g8", nome: "8.º à vontade", desc: "O 8.º ano ficou confortável." }
   ];
 
   function subjectById(id) {
