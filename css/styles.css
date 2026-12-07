@@ -62,6 +62,9 @@ button { cursor: pointer; }
   padding: 6px 10px;
   font-size: 0.85rem;
 }
+button.pill.aquecimento {
+  font: inherit; color: var(--cream); cursor: pointer; min-height: 44px;
+}
 .icon-btn {
   width: 40px; height: 40px; border-radius: 50%;
   border: 1px solid var(--line); background: rgba(255,246,238,0.08); color: var(--cream);

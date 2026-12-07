@@ -1,5 +1,5 @@
 /* Saves the whole tour on the first visit. Later loads use this copy. */
-var CACHE = "charisse-tour-v1";
+var CACHE = "charisse-tour-v2";
 var ASSETS = [
   "./",
   "./index.html",
@@ -23,6 +23,10 @@ var ASSETS = [
   "./js/lesson.js",
   "./js/app.js"
 ];
+
+self.addEventListener("message", function (event) {
+  if (event.data && event.data.type === "skip-waiting") self.skipWaiting();
+});
 
 self.addEventListener("install", function (event) {
   event.waitUntil(

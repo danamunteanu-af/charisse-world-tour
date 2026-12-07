@@ -507,7 +507,8 @@
     var toast = ui.toast ? '<div class="toast">' + esc(ui.toast) + "</div>" : "";
     return '<div class="wrap">' +
       '<header class="topbar"><button class="brand" data-act="go" data-screen="stage"><span>World Tour</span><b>A Tour da Charisse</b></button>' +
-      '<div class="pills"><span class="pill">★ ' + state.fans + '</span><span class="pill">🔥 ' + (state.streak.n || 0) + '</span><span class="pill">' + esc(levelName()) + '</span>' +
+      '<div class="pills"><span class="pill">★ ' + state.fans + '</span><span class="pill">🔥 ' + (state.streak.n || 0) + '</span>' +
+      '<button type="button" class="pill aquecimento" data-act="trivia" data-tag="all">Aquecimento</button>' +
       '<button class="icon-btn" data-act="mute" aria-label="Som">' + (state.muted ? "🔇" : "🔊") + "</button></div></header>" +
       toast + nav + "<main>" + body + "</main></div>" + overlay();
   }
@@ -1018,7 +1019,23 @@
     render();
   }
   if (navigator.serviceWorker) {
-    navigator.serviceWorker.register("sw.js").then(function () {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (hadController && !window.__tourReloaded) {
+        window.__tourReloaded = true;
+        window.location.reload();
+      }
+    });
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      function watch(worker) {
+        if (!worker) return;
+        worker.addEventListener("statechange", function () {
+          if (worker.state === "installed" && navigator.serviceWorker.controller) worker.postMessage({ type: "skip-waiting" });
+        });
+      }
+      watch(reg.installing);
+      if (reg.waiting && navigator.serviceWorker.controller) reg.waiting.postMessage({ type: "skip-waiting" });
+      reg.addEventListener("updatefound", function () { watch(reg.installing); });
       return navigator.serviceWorker.ready;
     }).then(function () {
       announceOffline();

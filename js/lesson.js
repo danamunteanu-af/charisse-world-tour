@@ -308,9 +308,10 @@
   }
 
   function openTrivia(state, ui, tag) {
-    var bank = root.TourTrivia.ITEMS.filter(function (t) { return t.id.indexOf(tag) === 0; });
+    var all = !tag || tag === "all";
+    var bank = all ? root.TourTrivia.ITEMS.slice() : root.TourTrivia.ITEMS.filter(function (t) { return t.id.indexOf(tag) === 0; });
     var q = root.TourTrack.pick(state, bank);
-    ui.trivia = { tag: tag, card: null, empty: !q };
+    ui.trivia = { tag: all ? "all" : tag, home: all ? "stage" : "subjects", card: null, empty: !q };
     if (q) {
       root.TourTrack.mark(state, q.id);
       ui.trivia.card = cardFor(q);
@@ -320,10 +321,12 @@
 
   function triviaHTML(ui) {
     if (!ui.trivia) return "<p>Escolhe uma pausa.</p>";
+    var home = ui.trivia.home || "subjects";
+    var title = ui.trivia.tag === "all" ? "Aquecimento" : "Curiosidade";
     if (ui.trivia.empty || !ui.trivia.card) {
-      return '<section class="screen card light"><h2>Pausa feita</h2><p>Nesta sessão já saíram todas as perguntas deste baralho. Não as repito.</p><button class="btn" data-act="go" data-screen="subjects">Voltar</button></section>';
+      return '<section class="screen card light"><h2>Pausa feita</h2><p>Nesta sessão já saíram todas as perguntas deste baralho. Não as repito.</p><button class="btn" data-act="go" data-screen="' + home + '">Voltar</button></section>';
     }
-    return '<section class="screen"><p class="kicker">Pausa · sem nota</p><h2>Curiosidade</h2>' + mcqHTML(ui.trivia.card, "trivia-pick") + "</section>";
+    return '<section class="screen"><p class="kicker">' + (ui.trivia.tag === "all" ? "Aquecimento · sem nota" : "Pausa · sem nota") + "</p><h2>" + title + "</h2>" + mcqHTML(ui.trivia.card, "trivia-pick") + "</section>";
   }
 
   function handle(act, el, state, ui) {
