@@ -193,7 +193,11 @@
     ui.picked = null;
     var hash = "#" + screen;
     if (screen === "quiz" && ui.quiz) hash = "#quiz-" + ui.quiz.id;
-    try { if (location.hash !== hash) history.replaceState(null, "", hash); } catch (err) {}
+    try {
+      if (location.hash !== hash) {
+        history.pushState(null, "", hash);
+      }
+    } catch (err) {}
     render();
     window.scrollTo(0, 0);
   }
@@ -245,15 +249,13 @@
     if (fromDuo) fans = first ? 5 : 3;
     var up = addFans(fans);
     ensureDay();
-    if (!fromDuo || ui.duo.turn === "charisse") {
+    if (!fromDuo) {
       var rec = recordMath(focusGrade(), first ? 1 : 0.5);
       state.day.math += 1;
       touchStreak();
-      if (!fromDuo) {
-        state.counts[box.game] = (state.counts[box.game] || 0) + 1;
-        box.first += first ? 1 : 0;
-        box.fans += fans;
-      }
+      state.counts[box.game] = (state.counts[box.game] || 0) + 1;
+      box.first += first ? 1 : 0;
+      box.fans += fans;
       if (rec.confident && !state.math.grades[focusGrade()].celebrated) {
         state.math.grades[focusGrade()].celebrated = true;
         var ng = focusGrade() < 8 ? focusGrade() + 1 : null;
@@ -261,6 +263,7 @@
       } else if (rec.tierMsg) ui.toast = rec.tierMsg;
     } else {
       state.day.math += 1;
+      if (ui.duo.turn === "charisse") touchStreak();
     }
     if (fromDuo) {
       ui.duo.shine[ui.duo.turn] += 1;
@@ -269,7 +272,8 @@
     log((fromDuo ? "Dupla · " : "Conta certa · ") + (fromDuo ? ui.duo.turn : gameLabel(box.game)) + " · " + focusGrade() + ".º");
     awardBadges();
     maybeBonus();
-    if (up.levelUp) celebrate(up.name, "Subiste de nível. A digressão ouve-te.");
+    if (up.levelUp && !ui.celebrate) celebrate(up.name, "Subiste de nível. A digressão ouve-te.");
+    else if (up.levelUp) ui.toast = "Subiste de nível: " + up.name + ".";
     else Audio.play("ok");
     box.waiting = true;
     box.revealed = false;
@@ -283,7 +287,6 @@
     box.revealed = true;
     box.waiting = true;
     box.feedback = { ok: false, shown: true };
-    addFans(1);
     Audio.play("hint");
     save();
     render();
@@ -323,16 +326,15 @@
       return { id: "duo-" + item.id, raw: item, concept: key };
     });
     var q = window.TourTrack.pick(state, wrapped);
-    if (!q) {
-      return { kind: "number", ask: "O baralho desta sessão acabou.", answer: 0, scene: ["Sem repetir"], hint: "Escolhe outro tema no mapa.", solution: "0", decimals: false, grade: 2, tier: 0, game: "duo" };
-    }
-    window.TourTrack.mark(state, q.id);
+    var fresh = !!q;
+    if (q) window.TourTrack.mark(state, q.id);
+    else q = wrapped[Math.floor(Math.random() * wrapped.length)];
     var raw = q.raw;
     var ask, answer, solution;
     if (q.concept === "juntar") { ask = raw.a + " + " + raw.b; answer = raw.a + raw.b; solution = ask + " = " + answer; }
     else if (q.concept === "tirar") { ask = raw.a + " − " + raw.b; answer = raw.a - raw.b; solution = ask + " = " + answer; }
     else { ask = raw.a + " × " + raw.b; answer = raw.a * raw.b; solution = ask + " = " + answer; }
-    return { kind: "number", ask: ask, answer: answer, scene: ["Conta nova, ainda não saída nesta sessão"], hint: "Parte os números ou conta nos dedos.", solution: solution, decimals: false, grade: 2, tier: 0, game: "duo" };
+    return { kind: "number", ask: ask, answer: answer, scene: [fresh ? "Conta nova, ainda não saída nesta sessão" : "Conta para aquecer a voz"], hint: "Parte os números ou conta nos dedos.", solution: solution, decimals: false, grade: 2, tier: 0, game: "duo" };
   }
   function startDuo() {
     ui.duo = {
@@ -403,7 +405,8 @@
       var was = prev.done;
       state.steps[step.id] = { done: true, firsts: quiz.firsts, tries: (prev.tries || 0) + 1, t: Date.now() };
       if (!was) {
-        addFans(12);
+        var up2 = addFans(12);
+        if (up2.levelUp && !up.levelUp) celebrate(up2.name, "Subiste de nível.");
         state.day.steps += 1;
         log("Paragem acesa · " + step.title);
       }
@@ -504,7 +507,7 @@
       navBtn("mom", "💛", "Mãe", navOn) +
       "</nav>"
     );
-    var toast = ui.toast ? '<div class="toast">' + esc(ui.toast) + "</div>" : "";
+    var toast = ui.toast ? '<div class="toast" role="status" aria-live="polite">' + esc(ui.toast) + "</div>" : "";
     return '<div class="wrap">' +
       '<header class="topbar"><button class="brand" data-act="go" data-screen="stage"><span>World Tour</span><b>A Tour da Charisse</b></button>' +
       '<div class="pills"><span class="pill">★ ' + state.fans + '</span><span class="pill">🔥 ' + (state.streak.n || 0) + '</span>' +
@@ -637,16 +640,16 @@
       }).join("") + "</div>";
     } else if (!box.waiting) {
       var shown = ui.draft === "" ? "·" : ui.draft;
-      field = '<div class="display" id="answer-display">' + esc(shown) + '</div><div class="keys">' +
+      field = '<div class="display" id="answer-display" role="status" aria-label="A tua resposta">' + esc(shown) + '</div><div class="keys">' +
         [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button data-act="key" data-key="' + n + '">' + n + "</button>"; }).join("") +
         (p.decimals ? '<button data-act="key" data-key=",">,</button>' : '<button data-act="key" data-key="sign">±</button>') +
         '<button data-act="key" data-key="0">0</button><button data-act="key" data-key="del">⌫</button></div>' +
         (p.decimals && focusGrade() >= 7 ? '<button class="btn ghost" data-act="key" data-key="sign">Mudar o sinal</button>' : "");
     }
-    var hint = box.hint && !box.waiting ? '<div class="hint" id="hint-box"><b>Pista.</b> ' + esc(p.hint) + "</div>" : '<div class="hint" id="hint-box" hidden></div>';
+    var hint = box.hint && !box.waiting ? '<div class="hint" id="hint-box" role="status"><b>Pista.</b> ' + esc(p.hint) + "</div>" : '<div class="hint" id="hint-box" hidden></div>';
     var feedback = "";
     if (box.waiting && box.feedback && box.feedback.ok) {
-      feedback = '<div class="good"><b>' + (box.feedback.first ? "À primeira." : "Fechaste a conta.") + "</b> +" + box.feedback.fans + " fãs. " + esc(p.solution || "") + "</div>";
+      feedback = '<div class="good" role="status"><b>' + (box.feedback.first ? "À primeira." : "Fechaste a conta.") + "</b> +" + box.feedback.fans + " fãs. " + esc(p.solution || "") + "</div>";
     } else if (box.waiting && box.revealed) {
       feedback = '<div class="soft"><b>Olha como se faz.</b> ' + esc(p.solution || answerText(p)) + "<br>Resposta: " + esc(answerText(p)) + "</div>";
     }
@@ -760,12 +763,14 @@
     var duo = state.duoBest ? "<p>Última dupla: Charisse " + state.duoBest.charisse + " brilhos, mãe " + state.duoBest.mom + " brilhos, " + state.duoBest.fans + " fãs juntos.</p>" : "<p>Ainda não houve desafio a dois neste aparelho.</p>";
     return shell('<section class="screen mom"><p class="kicker">Vista da mãe</p><h2>Como vai a digressão</h2>' +
       '<div class="grid-2"><div class="card"><dl><dt>Fãs</dt><dd>' + state.fans + " · " + esc(levelName()) + "</dd><dt>Série</dt><dd>" + state.streak.n + " dias · melhor " + state.streak.best + " · corações de pausa " + state.streak.freezes + "</dd><dt>Matemática agora</dt><dd>" + focusGrade() + ".º ano. " + esc(M.GRADE_INFO[focusGrade()].foco) + "</dd></dl>" +
-      '<button class="btn" data-act="duo">Desafio da mãe · 5 minutos</button><p class="fine">Passam o microfone à vez, no nível de matemática dela. No fim os dois brilham. Não há derrota.</p>' + duo + "</div>" +
+      '<button class="btn" data-act="duo">Desafio da mãe · 5 minutos</button><p class="fine">Passam o microfone à vez, com contas simples de juntar, tirar e filas. No fim os dois brilham. Não há derrota.</p>' + duo + "</div>" +
       '<div class="card"><h3>Matemática, ano a ano</h3><table><tbody>' + rows + "</tbody></table></div></div>" +
       '<div class="card" style="margin-top:12px">' + window.TourLesson.momBits(state) + '<h3>Outras disciplinas</h3><ul>' + subs + "</ul><h3>Últimos passos</h3><ul>" + recent + "</ul>" +
       (ui.confirmReset
         ? '<p>Isto apaga os fãs e o mapa guardados neste computador.</p><button class="btn" data-act="reset-yes">Apagar mesmo</button> <button class="btn ghost" data-act="reset-no">Cancelar</button>'
         : '<button class="btn ghost" data-act="reset">Recomeçar neste aparelho</button>') +
+      '<h3 style="margin-top:16px">Cópia de segurança</h3><p class="fine">Guarda o progresso num ficheiro. Serve para mudar de telemóvel ou se o navegador for limpo.</p>' +
+      '<div class="row"><button class="btn ghost" data-act="backup">Guardar cópia</button><label class="btn ghost" style="cursor:pointer">Repor cópia<input type="file" id="restore-file" accept="application/json,.json" hidden></label></div>' +
       '<p class="fine">Os passos seguem as Aprendizagens Essenciais da DGE para o 8.º ano, e a matemática sobe desde o 3.º com base nas AE de cada ano (Despacho n.º 8209/2021). O jogo pratica sobretudo números e operações, não o programa inteiro de geometria. O progresso fica só neste navegador.</p></div></section>');
   }
   function renderDuo() {
@@ -884,7 +889,15 @@
     if (!t) return;
     Audio.unlock();
     var act = t.getAttribute("data-act");
+    var fansBefore = state.fans;
     if (window.TourLesson && window.TourLesson.handle(act, t, state, ui)) {
+      unlockSongs();
+      var lvA = levelOf(fansBefore), lvB = levelOf(state.fans);
+      if (lvB > lvA) {
+        if (!ui.celebrate) ui.celebrate = { title: C.LEVELS[lvB - 1], text: "Subiste de nível.", nextGrade: null };
+        else ui.toast = "Subiste de nível: " + C.LEVELS[lvB - 1] + ".";
+        Audio.play("fanfare");
+      }
       save();
       render();
       if (ui.celebrate) burst();
@@ -931,6 +944,7 @@
       go("math");
       return;
     }
+    if (act === "backup") { backup(); return; }
     if (act === "reset") { ui.confirmReset = true; render(); return; }
     if (act === "reset-no") { ui.confirmReset = false; render(); return; }
     if (act === "reset-yes") {
@@ -954,10 +968,49 @@
       else if (e.key >= "0" && e.key <= "9") key(e.key);
       else if (e.key === "," || e.key === ".") key(",");
       else if (e.key === "-") key("sign");
-    } else if (ui.screen === "quiz" && e.key >= "1" && e.key <= "4") {
-      ui.picked = Number(e.key) - 1;
+    } else if (ui.screen === "quiz" && e.key >= "1" && e.key <= "4" && ui.quiz && ui.quiz.order) {
+      var shown = ui.quiz.order[Number(e.key) - 1];
+      if (shown == null) return;
+      ui.picked = shown;
       render();
     }
+  });
+
+  function backup() {
+    try {
+      var blob = new Blob([JSON.stringify({ app: "charisse-world-tour", v: 1, saved: Date.now(), state: state })], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "tour-da-charisse-" + Store.today() + ".json";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      ui.toast = "Cópia guardada.";
+    } catch (err) {
+      ui.toast = "Não deu para guardar a cópia neste aparelho.";
+    }
+    render();
+  }
+  document.body.addEventListener("change", function (e) {
+    if (!e.target || e.target.id !== "restore-file" || !e.target.files || !e.target.files[0]) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        var raw = data && data.app === "charisse-world-tour" ? data.state : null;
+        if (!raw || typeof raw !== "object") throw new Error("bad");
+        Store.save(raw);
+        state = Store.load();
+        if (!state.counts) state.counts = {};
+        state.welcomed = true;
+        save();
+        ui.toast = "Progresso reposto.";
+      } catch (err) {
+        ui.toast = "Este ficheiro não é uma cópia da Tour.";
+      }
+      go("mom");
+    };
+    reader.readAsText(e.target.files[0]);
   });
 
   function burst() {
@@ -1001,20 +1054,26 @@
     ui.screen = known.indexOf(h) >= 0 ? h : "stage";
   }
 
-  window.addEventListener("hashchange", function () {
+  function onBack() {
     var h = (location.hash || "").replace("#", "");
     if (!state.welcomed) return;
     if (h.indexOf("quiz-") === 0) {
       if (!ui.quiz || ui.quiz.id !== h.slice(5)) startQuiz(h.slice(5));
+      else if (ui.screen !== "quiz") { ui.screen = "quiz"; render(); }
       return;
     }
-    var known = ["stage", "map", "math", "lesson", "subjects", "topic", "trivia", "looks", "setlist", "badges", "mom", "intro"];
+    if (h === "play" && !ui.round) h = "math";
+    if (h === "duo" && !ui.duo) h = "mom";
+    var known = ["stage", "map", "math", "lesson", "subjects", "topic", "trivia", "looks", "setlist", "badges", "mom", "intro", "play", "duo"];
     if (known.indexOf(h) >= 0 && ui.screen !== h) {
       ui.screen = h;
       ui.toast = "";
       render();
+      window.scrollTo(0, 0);
     }
-  });
+  }
+  window.addEventListener("hashchange", onBack);
+  window.addEventListener("popstate", onBack);
 
   function announceOffline() {
     if (state.offlineSaved) return;
