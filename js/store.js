@@ -1,4 +1,5 @@
-/* Progress lives on this device only. */
+/* Progress lives on this device. It is written to two places (localStorage and IndexedDB),
+   the browser is asked to keep it permanently, and the newest copy always wins on startup. */
 (function (root) {
   "use strict";
   var KEY = "charisse-world-tour-v1";
@@ -81,25 +82,97 @@
 
   function load() {
     try {
-      var raw = root.localStorage.getItem(KEY);
+      var raw = root.localStorage.getItem(KEY) || root.localStorage.getItem(KEY + "-mirror");
       if (!raw) return defaultState();
-      return normalize(JSON.parse(raw));
+      var st = normalize(JSON.parse(raw));
+      loadedAt = st.savedAt || 0;
+      return st;
     } catch (e) {
       return defaultState();
     }
   }
 
+  var DB = "charisse-world-tour";
+  var dbPromise = null;
+  function db() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      if (!root.indexedDB) { reject(new Error("no idb")); return; }
+      var req = root.indexedDB.open(DB, 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+    dbPromise.catch(function () { dbPromise = null; });
+    return dbPromise;
+  }
+  var recovering = true;
+  var pending = null;
+  var loadedAt = 0;
+  function idbPut(text) {
+    if (recovering) { pending = text; return; }
+    db().then(function (d) {
+      var tx = d.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(text, KEY);
+    }).catch(function () {});
+  }
+  function idbGet() {
+    return db().then(function (d) {
+      return new Promise(function (resolve) {
+        var req = d.transaction("kv", "readonly").objectStore("kv").get(KEY);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { resolve(null); };
+      });
+    }).catch(function () { return null; });
+  }
+
   function save(state) {
+    state.savedAt = Date.now();
+    var text = JSON.stringify(state);
+    idbPut(text);
     try {
-      root.localStorage.setItem(KEY, JSON.stringify(state));
+      root.localStorage.setItem(KEY, text);
+      root.localStorage.setItem(KEY + "-mirror", text);
       return true;
     } catch (e) {
       return false;
     }
   }
 
+  /* If the IndexedDB copy is newer than what localStorage gave us, hand it back. */
+  function recover(current, done) {
+    function finish(newer) {
+      recovering = false;
+      var queued = pending;
+      pending = null;
+      if (newer) {
+        newer.savedAt = Date.now();
+        save(newer);
+        done(newer);
+      } else if (queued) idbPut(queued);
+      else if (current && current.savedAt) idbPut(JSON.stringify(current));
+    }
+    idbGet().then(function (text) {
+      if (!text) { finish(null); return; }
+      var other;
+      try { other = normalize(JSON.parse(text)); } catch (e) { finish(null); return; }
+      finish((other.savedAt || 0) > loadedAt ? other : null);
+    });
+  }
+
+  /* Ask the browser not to clear this site's data when space is low or the site is unused. */
+  function persist() {
+    try {
+      if (root.navigator && navigator.storage && navigator.storage.persist) {
+        return navigator.storage.persisted().then(function (yes) { return yes || navigator.storage.persist(); }).catch(function () { return false; });
+      }
+    } catch (e) {}
+    return Promise.resolve(false);
+  }
+
   function clear(state) {
-    try { root.localStorage.removeItem(KEY); } catch (e) {}
+    try { root.localStorage.removeItem(KEY); root.localStorage.removeItem(KEY + "-mirror"); } catch (e) {}
+    db().then(function (d) { d.transaction("kv", "readwrite").objectStore("kv").delete(KEY); }).catch(function () {});
   }
 
   root.TourStore = {
@@ -109,6 +182,8 @@
     defaultState: defaultState,
     load: load,
     save: save,
+    recover: recover,
+    persist: persist,
     clear: clear
   };
 })(typeof window !== "undefined" ? window : globalThis);

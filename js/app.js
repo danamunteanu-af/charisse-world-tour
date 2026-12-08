@@ -9,6 +9,24 @@
   if (!state.counts) state.counts = {};
   Audio.setMuted(!!state.muted);
   ensureDay();
+  Store.persist();
+  Store.recover(state, function (newer) {
+    state = newer;
+    if (!state.counts) state.counts = {};
+    ensureDay();
+    bootHash();
+    render();
+  });
+  function daysSince(t) { return t ? Math.floor((Date.now() - t) / 86400000) : null; }
+  function installed() {
+    try { return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches; } catch (e) { return false; }
+  }
+  function backupDue() {
+    var started = state.fans > 0 || Object.keys(state.steps || {}).length > 0;
+    if (!started) return false;
+    var d = daysSince(state.lastBackup);
+    return d === null || d >= 7;
+  }
 
   var ui = {
     screen: "stage",
@@ -560,6 +578,9 @@
       "<p>A lição de hoje está em <b>Contas</b>. Toca nesse botão e abre o passo com o contorno dourado. É pequeno: primeiro mexe-se, o nome da conta vem depois.</p>" +
       "<p>O quiz das séries, das canções e dos filmes é o botão <b>Aquecimento</b>, em cima à direita. Não conta para nota. As mesmas pausas também estão no fim de <b>Bastidores</b>.</p>" +
       '<button class="btn" data-act="how-ok">Já percebi</button></div>';
+    if (backupDue()) how += '<div class="card light" style="margin-bottom:12px"><p class="kicker">Para a mãe</p><h3>Guardar o progresso</h3>' +
+      "<p>Uma vez por semana, guarda uma cópia do progresso. Assim nada se perde até ao fim do ano, mesmo que o telemóvel mude.</p>" +
+      '<button class="btn gold" data-act="backup">Guardar cópia agora</button></div>';
     return shell(
       '<section class="screen">' + how + '<div class="grid-2"><div class="card stage-card">' + avatar(state.look) +
       '<div><p class="kicker">' + esc(levelName()) + "</p><h2>Olá, Charisse.</h2>" +
@@ -769,7 +790,9 @@
       (ui.confirmReset
         ? '<p>Isto apaga os fãs e o mapa guardados neste computador.</p><button class="btn" data-act="reset-yes">Apagar mesmo</button> <button class="btn ghost" data-act="reset-no">Cancelar</button>'
         : '<button class="btn ghost" data-act="reset">Recomeçar neste aparelho</button>') +
-      '<h3 style="margin-top:16px">Cópia de segurança</h3><p class="fine">Guarda o progresso num ficheiro. Serve para mudar de telemóvel ou se o navegador for limpo.</p>' +
+      '<h3 style="margin-top:16px">Cópia de segurança</h3><p class="fine">O progresso grava-se sozinho a cada resposta. A cópia é uma rede extra: guarda-a uma vez por semana (por exemplo no WhatsApp ou no e-mail). Última cópia: ' +
+      (state.lastBackup ? (daysSince(state.lastBackup) === 0 ? "hoje" : "há " + daysSince(state.lastBackup) + " dias") : "ainda nenhuma") + ".</p>" +
+      (installed() ? "" : '<p class="fine"><b>Importante:</b> adiciona o jogo ao ecrã principal (no iPhone: Safari, botão Partilhar, "Adicionar ao ecrã principal"; no Android: menu do Chrome, "Instalar app"). Aberto a partir do ícone, o progresso fica mais seguro. Não uses o modo privado.</p>') +
       '<div class="row"><button class="btn ghost" data-act="backup">Guardar cópia</button><label class="btn ghost" style="cursor:pointer">Repor cópia<input type="file" id="restore-file" accept="application/json,.json" hidden></label></div>' +
       '<p class="fine">Os passos seguem as Aprendizagens Essenciais da DGE para o 8.º ano, e a matemática sobe desde o 3.º com base nas AE de cada ano (Despacho n.º 8209/2021). O jogo pratica sobretudo números e operações, não o programa inteiro de geometria. O progresso fica só neste navegador.</p></div></section>');
   }
@@ -985,6 +1008,8 @@
       document.body.appendChild(a);
       a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      state.lastBackup = Date.now();
+      save();
       ui.toast = "Cópia guardada.";
     } catch (err) {
       ui.toast = "Não deu para guardar a cópia neste aparelho.";
