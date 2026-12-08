@@ -4,6 +4,7 @@
   var Store = window.TourStore;
   var C = window.TourContent;
   var Audio = window.TourAudio;
+  var Sync = window.TourSync;
 
   var state = Store.load();
   if (!state.counts) state.counts = {};
@@ -17,6 +18,121 @@
     bootHash();
     render();
   });
+
+  /* ---------- Online sync between devices ---------- */
+  var sync = { status: "off", at: 0, busy: false, again: false, timer: null };
+  function syncCode() {
+    var c = Sync.getCode();
+    if (!c && state.syncCode) { c = Sync.cleanCode(state.syncCode); if (c) Sync.setCode(c); }
+    return c;
+  }
+  function adopt(next) {
+    var welcomedBefore = state.welcomed;
+    state = next;
+    if (!state.counts) state.counts = {};
+    ensureDay();
+    Store.save(state);
+    if (!welcomedBefore && state.welcomed && ui.screen === "intro") ui.screen = "stage";
+  }
+  function syncNow(loud) {
+    var code = syncCode();
+    if (!code) { sync.status = "off"; return Promise.resolve(); }
+    if (sync.busy) { sync.again = true; return Promise.resolve(); }
+    sync.busy = true;
+    sync.status = "busy";
+    return Sync.pull(code).then(function (remote) {
+      var merged = Sync.merge(state, remote);
+      merged.syncCode = code;
+      // Fans earned here since the last sync are added on top of the online total,
+      // so playing on two devices without internet still counts every fan.
+      if (remote) {
+        var base = typeof state.fansBase === "number" ? state.fansBase : 0;
+        merged.fans = Math.max(merged.fans, (Number(remote.fans) || 0) + Math.max(0, state.fans - base));
+      }
+      merged.fansBase = merged.fans;
+      var changedHere = !Sync.same(merged, state);
+      if (changedHere) {
+        adopt(merged);
+        if (loud || remote) render();
+      } else if (state.fansBase !== merged.fans) {
+        state.fansBase = merged.fans;
+        Store.save(state);
+      }
+      if (!remote || !Sync.same(merged, remote)) return Sync.push(code, state);
+    }).then(function () {
+      sync.status = "ok";
+      sync.at = Date.now();
+      if (loud) { ui.toast = "Tudo sincronizado."; render(); }
+    }).catch(function () {
+      sync.status = "offline";
+      if (loud) { ui.toast = "Sem ligação à internet. O progresso fica guardado aqui e sincroniza depois."; render(); }
+    }).then(function () {
+      sync.busy = false;
+      if (sync.again) { sync.again = false; scheduleSync(1500); }
+      if (ui.screen === "mom") refreshSyncBox();
+    });
+  }
+  function scheduleSync(ms) {
+    if (!syncCode()) return;
+    clearTimeout(sync.timer);
+    sync.timer = setTimeout(function () { sync.timer = null; syncNow(false); }, ms || 3000);
+  }
+  function flushSync() {
+    var code = syncCode();
+    if (!code || !sync.timer) return;
+    clearTimeout(sync.timer);
+    sync.timer = null;
+    Sync.push(code, state, true).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") syncNow(false);
+    else flushSync();
+  });
+  window.addEventListener("pagehide", flushSync);
+  window.addEventListener("online", function () { syncNow(false); });
+  setInterval(function () { if (document.visibilityState === "visible") syncNow(false); }, 120000);
+
+  function startLinkFromHash() {
+    var m = /^#ligar=([a-z0-9]+)/i.exec(location.hash || "");
+    if (!m) return false;
+    var code = Sync.cleanCode(m[1]);
+    try { history.replaceState(null, "", "#stage"); } catch (e) {}
+    if (!code) return false;
+    Sync.setCode(code);
+    state.syncCode = code;
+    ui.toast = "A ligar este aparelho ao progresso da Charisse...";
+    return true;
+  }
+  function syncLink() {
+    var base = location.href.split("#")[0];
+    return base + "#ligar=" + syncCode();
+  }
+  function syncAgo() {
+    if (!sync.at) return "";
+    var s = Math.round((Date.now() - sync.at) / 1000);
+    if (s < 60) return "agora mesmo";
+    var mnt = Math.round(s / 60);
+    return mnt < 60 ? "há " + mnt + " min" : "há " + Math.round(mnt / 60) + " h";
+  }
+  function syncBoxHTML() {
+    var code = syncCode();
+    if (!code) {
+      return '<h3>Usar no iPhone e no Chromebook</h3><p class="fine">Liga a sincronização para o progresso ser o mesmo em todos os aparelhos. Cada resposta fica guardada online e continua no outro aparelho.</p>' +
+        '<button class="btn gold" data-act="sync-on">Ligar sincronização</button>' +
+        '<p class="fine" style="margin-top:12px">Já ligaste noutro aparelho? Cola aqui a ligação ou o código:</p>' +
+        '<div class="row"><input id="sync-input" type="text" inputmode="text" autocomplete="off" placeholder="código ou ligação" style="flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:inherit"><button class="btn ghost" data-act="sync-join">Ligar</button></div>';
+    }
+    var state_ = sync.status === "busy" ? "A sincronizar..." : sync.status === "offline" ? "Sem internet agora. Sincroniza sozinho quando voltar." : sync.at ? "Sincronizado " + syncAgo() + "." : "Ligado.";
+    return '<h3>Usar no iPhone e no Chromebook</h3><p><b>Sincronização ligada.</b> ' + esc(state_) + '</p>' +
+      '<p class="fine">Para ligar outro aparelho, abre esta ligação nele (por exemplo, envia-a por WhatsApp ou e-mail). Guarda-a bem: é a chave do progresso.</p>' +
+      '<p style="word-break:break-all;background:rgba(255,246,238,0.08);border-radius:12px;padding:10px 12px;font-size:.85rem">' + esc(syncLink()) + '</p>' +
+      '<div class="row"><button class="btn ghost" data-act="sync-share">Partilhar ligação</button><button class="btn ghost" data-act="sync-now">Sincronizar agora</button></div>' +
+      '<p class="fine" style="margin-top:10px"><button class="btn ghost" data-act="sync-off" style="padding:8px 14px;font-size:.85rem">Desligar neste aparelho</button></p>';
+  }
+  function refreshSyncBox() {
+    var box = document.getElementById("sync-box");
+    if (box) box.innerHTML = syncBoxHTML();
+  }
   function daysSince(t) { return t ? Math.floor((Date.now() - t) / 86400000) : null; }
   function installed() {
     try { return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches; } catch (e) { return false; }
@@ -71,7 +187,7 @@
     state.log.unshift({ t: Date.now(), text: text });
     state.log = state.log.slice(0, 30);
   }
-  function save() { Store.save(state); }
+  function save() { Store.save(state); scheduleSync(); }
   function unlockSongs() {
     C.SONGS.forEach(function (song) {
       if (state.fans >= song.need && state.songsOn.indexOf(song.id) === -1) state.songsOn.push(song.id);
@@ -788,13 +904,14 @@
       '<div class="card"><h3>Matemática, ano a ano</h3><table><tbody>' + rows + "</tbody></table></div></div>" +
       '<div class="card" style="margin-top:12px">' + window.TourLesson.momBits(state) + '<h3>Outras disciplinas</h3><ul>' + subs + "</ul><h3>Últimos passos</h3><ul>" + recent + "</ul>" +
       (ui.confirmReset
-        ? '<p>Isto apaga os fãs e o mapa guardados neste computador.</p><button class="btn" data-act="reset-yes">Apagar mesmo</button> <button class="btn ghost" data-act="reset-no">Cancelar</button>'
+        ? '<p>Isto apaga os fãs e o mapa guardados neste aparelho.' + (syncCode() ? ' Com a sincronização ligada, o progresso volta da cópia online.' : '') + '</p><button class="btn" data-act="reset-yes">Apagar mesmo</button> <button class="btn ghost" data-act="reset-no">Cancelar</button>'
         : '<button class="btn ghost" data-act="reset">Recomeçar neste aparelho</button>') +
+      '<div id="sync-box" style="margin-top:16px">' + syncBoxHTML() + '</div>' +
       '<h3 style="margin-top:16px">Cópia de segurança</h3><p class="fine">O progresso grava-se sozinho a cada resposta. A cópia é uma rede extra: guarda-a uma vez por semana (por exemplo no WhatsApp ou no e-mail). Última cópia: ' +
       (state.lastBackup ? (daysSince(state.lastBackup) === 0 ? "hoje" : "há " + daysSince(state.lastBackup) + " dias") : "ainda nenhuma") + ".</p>" +
       (installed() ? "" : '<p class="fine"><b>Importante:</b> adiciona o jogo ao ecrã principal (no iPhone: Safari, botão Partilhar, "Adicionar ao ecrã principal"; no Android: menu do Chrome, "Instalar app"). Aberto a partir do ícone, o progresso fica mais seguro. Não uses o modo privado.</p>') +
       '<div class="row"><button class="btn ghost" data-act="backup">Guardar cópia</button><label class="btn ghost" style="cursor:pointer">Repor cópia<input type="file" id="restore-file" accept="application/json,.json" hidden></label></div>' +
-      '<p class="fine">Os passos seguem as Aprendizagens Essenciais da DGE para o 8.º ano, e a matemática sobe desde o 3.º com base nas AE de cada ano (Despacho n.º 8209/2021). O jogo pratica sobretudo números e operações, não o programa inteiro de geometria. O progresso fica só neste navegador.</p></div></section>');
+      '<p class="fine">Os passos seguem as Aprendizagens Essenciais da DGE para o 8.º ano, e a matemática sobe desde o 3.º com base nas AE de cada ano (Despacho n.º 8209/2021). O jogo pratica sobretudo números e operações, não o programa inteiro de geometria. ' + (syncCode() ? "O progresso fica guardado online e neste aparelho." : "Sem sincronização, o progresso fica só neste navegador.") + '</p></div></section>');
   }
   function renderDuo() {
     if (!ui.duo) return renderMom();
@@ -968,6 +1085,43 @@
       return;
     }
     if (act === "backup") { backup(); return; }
+    if (act === "sync-on") {
+      var code = Sync.newCode();
+      Sync.setCode(code);
+      state.syncCode = code;
+      save();
+      syncNow(true);
+      render();
+      return;
+    }
+    if (act === "sync-join") {
+      var inp = document.getElementById("sync-input");
+      var raw = inp ? inp.value : "";
+      var mm = /ligar=([a-z0-9]+)/i.exec(raw);
+      var joined = Sync.cleanCode(mm ? mm[1] : raw);
+      if (!joined) { ui.toast = "Esse código não parece certo. Copia a ligação inteira do outro aparelho."; render(); return; }
+      Sync.setCode(joined);
+      state.syncCode = joined;
+      syncNow(true);
+      render();
+      return;
+    }
+    if (act === "sync-now") { syncNow(true); refreshSyncBox(); return; }
+    if (act === "sync-share") {
+      var link = syncLink();
+      if (navigator.share) { navigator.share({ title: "A Tour da Charisse", text: "Abre esta ligação no outro aparelho:", url: link }).catch(function () {}); }
+      else if (navigator.clipboard) { navigator.clipboard.writeText(link).then(function () { ui.toast = "Ligação copiada."; render(); }); }
+      return;
+    }
+    if (act === "sync-off") {
+      Sync.setCode("");
+      delete state.syncCode;
+      Store.save(state);
+      sync.status = "off";
+      ui.toast = "Este aparelho deixou de sincronizar. O progresso online continua guardado.";
+      render();
+      return;
+    }
     if (act === "reset") { ui.confirmReset = true; render(); return; }
     if (act === "reset-no") { ui.confirmReset = false; render(); return; }
     if (act === "reset-yes") {
@@ -1132,8 +1286,10 @@
   }
 
   unlockSongs();
+  var linked = startLinkFromHash();
   bootHash();
   render();
+  setTimeout(function () { syncNow(linked); }, linked ? 50 : 600);
   window.TourApp = {
     state: function () { return state; },
     problem: function () { return currentProblem(); },

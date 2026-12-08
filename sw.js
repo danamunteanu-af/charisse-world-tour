@@ -1,5 +1,5 @@
 /* Saves the whole tour on the first visit. Later loads use this copy. */
-var CACHE = "charisse-tour-v5";
+var CACHE = "charisse-tour-v6";
 var ASSETS = [
   "./",
   "./index.html",
@@ -21,6 +21,7 @@ var ASSETS = [
   "./js/trivia-more.js",
   "./js/subjectbank.js",
   "./js/lesson.js",
+  "./js/sync.js",
   "./js/app.js"
 ];
 
