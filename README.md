@@ -19,13 +19,19 @@ python3 -m http.server 8765
 
 e abre [http://127.0.0.1:8765](http://127.0.0.1:8765).
 
-O progresso fica neste navegador, neste computador (`localStorage`). Outro navegador ou outro aparelho começa do zero. Na vista da mãe há um botão para recomeçar neste aparelho.
+O progresso grava-se neste aparelho (`localStorage` e IndexedDB). Na vista da mãe pode ligar-se a sincronização online (função Netlify em `charisse-tour-sync.netlify.app`), para o mesmo progresso continuar no iPhone e no Chromebook, e guardar ou repor uma cópia em ficheiro.
 
 No telemóvel o mesmo endereço funciona. Os botões grandes ficam em baixo.
 
 ## Método
 
 As lições, de matemática e das outras disciplinas, seguem Descobrir, Brincar, Perceber, Traduzir, Aplicar e Dominar. Cada lição tem pelo menos 30 situações suas. O inglês está no topo do B1 e no B2. Na brincadeira de matemática há regletas no ecrã, com as cores das Power Strips da Goula. Em Ciências, a célula convida a usar o microscópio de casa. O plano do 8.º ano cabe até 15 de maio de 2027. Primeiro mexes em cestos, filas, pizzas, moedas, um elevador, caixas, uma balança ou o atalho de um jardim. O símbolo chega depois. As perguntas vistas ficam guardadas neste navegador: não voltam na mesma sessão e, entre sessões, só voltam quando o baralho daquele tema acabou. A ordem das respostas é baralhada sempre.
+
+## Programa de Matemática (3.º ao 8.º ano)
+
+Em **Contas → Abrir o programa** estão os 99 temas das Aprendizagens Essenciais de Matemática (Despacho n.º 8209/2021), ano a ano, nos quatro temas: Números, Álgebra, Dados e Probabilidades, e Geometria e Medida. Os ficheiros são `js/curr.js` (motor) e `js/curr3.js` a `js/curr8.js` (temas de cada ano).
+
+Cada tema tem: explicação com exemplo resolvido, prática com três níveis que sobem sozinhos (pista ao primeiro erro, passos ao segundo), uma prova de 5 perguntas (4 certas à primeira para dominar) e revisões espaçadas. Há um teste de ponto de partida que marca os anos já sabidos. Os testes em `tests/curr.test.js` geram milhares de perguntas e verificam que todas estão bem formadas.
 
 ## O que há para jogar
 

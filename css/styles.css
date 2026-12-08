@@ -289,3 +289,41 @@ button.zone small { color: #6b4458; font-weight: 750; letter-spacing: 0.04em; }
   .screen { animation: none; }
   .beat > i { transition: none; }
 }
+
+/* Programa de Matemática */
+.cv { max-width: 100%; max-height: 210px; width: auto; height: auto; display: block; margin: 0 auto; }
+.cfig { background: white; border-radius: 16px; padding: 10px; margin: 8px 0; border: 1px solid rgba(36,16,24,0.08); }
+.cask { font-size: 1.15rem; font-weight: 700; line-height: 1.4; margin: 10px 0; }
+.card:not(.light) .cask { color: var(--cream); }
+.cinput input, .cpair input {
+  font: inherit; font-size: 1.4rem; font-weight: 750; min-height: 52px; border-radius: 14px;
+  border: 2px solid rgba(36,16,24,0.18); padding: 0 14px; width: 100%; max-width: 260px; background: white; color: var(--ink);
+}
+.cinput { align-items: center; gap: 10px; }
+.cinput span { font-weight: 750; font-size: 1.1rem; }
+.cpair { gap: 14px; }
+.cpair label { display: flex; align-items: center; gap: 8px; font-weight: 750; font-size: 1.2rem; }
+.cpair input { max-width: 120px; }
+.choices button.right { background: #c9f2e3; border-color: #2bb3a3; }
+.choices button:disabled { opacity: 1; }
+.ctabs { display: flex; gap: 8px; overflow-x: auto; margin: 14px 0 10px; padding-bottom: 4px; }
+.ctabs button {
+  flex: 1 0 64px; min-height: 58px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,246,238,0.06);
+  color: var(--cream); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.ctabs button b { font-size: 1.15rem; }
+.ctabs button small { opacity: 0.8; font-size: 0.75rem; }
+.ctabs button.on { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.ctopic {
+  display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; text-align: left;
+  padding: 12px 4px; min-height: 52px; background: none; color: inherit; border: 0; border-top: 1px solid var(--line); font: inherit;
+}
+.cpill { font-size: 0.75rem; font-weight: 750; padding: 4px 10px; border-radius: 99px; background: rgba(255,246,238,0.12); white-space: nowrap; }
+.cpill.on { background: var(--pink); color: var(--ink); }
+.cpill.ok { background: #2bb3a3; color: #08201c; }
+.linkish { background: none; border: 0; padding: 6px 2px; color: inherit; text-decoration: underline; font: inherit; font-weight: 700; cursor: pointer; min-height: 32px; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.05rem; line-height: 1.6; }
+.fr { display: inline-flex; align-items: baseline; }
+.soft ol { margin: 6px 0 0; padding-left: 20px; }
+.soft li { margin: 4px 0; }
+.card.light .soft { background: rgba(36,16,24,0.05); }

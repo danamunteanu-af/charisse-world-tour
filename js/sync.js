@@ -40,6 +40,7 @@
     m.welcomed = !!(a.welcomed || b.welcomed);
     m.howTo = !!(a.howTo || b.howTo);
     m.styled = !!(a.styled || b.styled);
+    m.placementDone = !!(a.placementDone || b.placementDone);
     m.fans = Math.max(num(a.fans), num(b.fans));
     m.levelSeen = Math.max(num(a.levelSeen), num(b.levelSeen)) || 1;
     m.duoPlays = Math.max(num(a.duoPlays), num(b.duoPlays));

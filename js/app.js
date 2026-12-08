@@ -315,6 +315,25 @@
       Audio.play("fanfare");
     }
   }
+  function progCard() {
+    var T = window.TourCurr;
+    if (!T) return "";
+    var done = 0, total = T.TOPICS.length;
+    T.GRADES.forEach(function (g) { done += T.gradeDone(state, g).done; });
+    var nx = T.nextTopic(state), due = T.dueReviews(state).length;
+    return '<div class="card light" style="margin-bottom:14px"><p class="kicker">Novo · Programa completo</p><h2>Matemática do 3.º ao 8.º ano</h2>' +
+      "<p>Todos os temas da escola: números, álgebra, dados e geometria, ano a ano. " + done + " de " + total + " temas dominados." + (due ? " " + due + " para rever." : "") + "</p>" +
+      '<div class="bar" style="margin:8px 0"><span style="width:' + Math.round(100 * done / Math.max(1, total)) + '%"></span></div>' +
+      '<div class="row"><button class="btn gold" data-act="c-home">Abrir o programa</button>' +
+      (nx ? '<button class="btn ghost" data-act="c-open" data-id="' + nx.id + '">Continuar: ' + esc(nx.t) + "</button>" : "") + "</div></div>";
+  }
+  if (window.TourCurr) window.TourCurr.init({
+    addFans: function (n) { var up = addFans(n); if (up.levelUp && !ui.celebrate) celebrate(up.name, "Subiste de nível."); },
+    save: function () {},
+    touch: function () { touchStreak(); ensureDay(); state.day.math += 1; },
+    celebrate: function (title, text) { celebrate(title, text); }
+  });
+
   function celebrate(title, text, nextGrade) {
     ui.celebrate = { title: title, text: text, nextGrade: nextGrade || null };
     Audio.play("fanfare");
@@ -628,7 +647,7 @@
 
   function shell(body) {
     var navOn = ui.screen;
-    if (navOn === "play") navOn = "math";
+    if (navOn === "play" || navOn === "prog" || navOn === "ctopic") navOn = "math";
     if (navOn === "quiz") navOn = "subjects";
     if (navOn === "duo" || navOn === "badges" || navOn === "setlist") navOn = navOn === "duo" ? "mom" : "stage";
     var nav = ui.screen === "intro" ? "" : (
@@ -911,7 +930,7 @@
       (state.lastBackup ? (daysSince(state.lastBackup) === 0 ? "hoje" : "há " + daysSince(state.lastBackup) + " dias") : "ainda nenhuma") + ".</p>" +
       (installed() ? "" : '<p class="fine"><b>Importante:</b> adiciona o jogo ao ecrã principal (no iPhone: Safari, botão Partilhar, "Adicionar ao ecrã principal"; no Android: menu do Chrome, "Instalar app"). Aberto a partir do ícone, o progresso fica mais seguro. Não uses o modo privado.</p>') +
       '<div class="row"><button class="btn ghost" data-act="backup">Guardar cópia</button><label class="btn ghost" style="cursor:pointer">Repor cópia<input type="file" id="restore-file" accept="application/json,.json" hidden></label></div>' +
-      '<p class="fine">Os passos seguem as Aprendizagens Essenciais da DGE para o 8.º ano, e a matemática sobe desde o 3.º com base nas AE de cada ano (Despacho n.º 8209/2021). O jogo pratica sobretudo números e operações, não o programa inteiro de geometria. ' + (syncCode() ? "O progresso fica guardado online e neste aparelho." : "Sem sincronização, o progresso fica só neste navegador.") + '</p></div></section>');
+      '<p class="fine">Os passos seguem as Aprendizagens Essenciais da DGE para o 8.º ano, e a matemática sobe desde o 3.º com base nas AE de cada ano (Despacho n.º 8209/2021). Em Contas, o Programa de Matemática cobre os quatro temas das AE do 3.º ao 8.º ano: Números, Álgebra, Dados e Probabilidades, e Geometria e Medida (99 temas). ' + (syncCode() ? "O progresso fica guardado online e neste aparelho." : "Sem sincronização, o progresso fica só neste navegador.") + '</p></div></section>');
   }
   function renderDuo() {
     if (!ui.duo) return renderMom();
@@ -934,7 +953,9 @@
     switch (ui.screen) {
       case "intro": html = renderIntro(); break;
       case "map": html = renderMap(); break;
-      case "math": html = shell(window.TourLesson.mapHTML(state)); break;
+      case "math": html = shell(progCard() + window.TourLesson.mapHTML(state)); break;
+      case "prog": html = shell(window.TourCurr.progHTML(state, ui)); break;
+      case "ctopic": html = ui.cur ? shell(window.TourCurr.topicHTML(state, ui)) : shell(window.TourCurr.progHTML(state, ui)); break;
       case "lesson": html = shell(window.TourLesson.lessonHTML(ui)); break;
       case "play": html = renderPlay(); break;
       case "subjects": html = shell(window.TourLesson.subjectsHTML(state)); break;
@@ -1030,6 +1051,28 @@
     Audio.unlock();
     var act = t.getAttribute("data-act");
     var fansBefore = state.fans;
+    var screenBefore = ui.screen;
+    if (act.indexOf("c-") === 0 && window.TourCurr && window.TourCurr.handle(act, t, state, ui)) {
+      unlockSongs();
+      var lv1 = levelOf(fansBefore), lv2 = levelOf(state.fans);
+      if (lv2 > lv1) {
+        if (!ui.celebrate) ui.celebrate = { title: C.LEVELS[lv2 - 1], text: "Subiste de nível.", nextGrade: null };
+        else ui.toast = "Subiste de nível: " + C.LEVELS[lv2 - 1] + ".";
+        Audio.play("fanfare");
+      }
+      save();
+      if (ui.screen !== screenBefore) {
+        try { history.pushState(null, "", "#" + ui.screen); } catch (err) {}
+      }
+      render();
+      if (act !== "c-pick" && act !== "c-check" && act !== "c-show" && act !== "c-skip") window.scrollTo(0, 0);
+      if (ui.celebrate) burst();
+      if (act === "c-check" || act === "c-show") {
+        var fb = document.querySelector(".cq .good, .cq .hint");
+        if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: "nearest" });
+      }
+      return;
+    }
     if (window.TourLesson && window.TourLesson.handle(act, t, state, ui)) {
       unlockSongs();
       var lvA = levelOf(fansBefore), lvB = levelOf(state.fans);
@@ -1145,6 +1188,10 @@
       else if (e.key >= "0" && e.key <= "9") key(e.key);
       else if (e.key === "," || e.key === ".") key(",");
       else if (e.key === "-") key("sign");
+    } else if (ui.screen === "ctopic" && e.key === "Enter" && e.target && e.target.tagName === "INPUT") {
+      e.preventDefault();
+      var btn = document.querySelector('[data-act="c-check"]') || document.querySelector('[data-act="c-next"]');
+      if (btn) btn.click();
     } else if (ui.screen === "quiz" && e.key >= "1" && e.key <= "4" && ui.quiz && ui.quiz.order) {
       var shown = ui.quiz.order[Number(e.key) - 1];
       if (shown == null) return;
@@ -1242,8 +1289,9 @@
       return;
     }
     if (h === "play" && !ui.round) h = "math";
+    if (h === "ctopic" && !ui.cur) h = "prog";
     if (h === "duo" && !ui.duo) h = "mom";
-    var known = ["stage", "map", "math", "lesson", "subjects", "topic", "trivia", "looks", "setlist", "badges", "mom", "intro", "play", "duo"];
+    var known = ["stage", "map", "math", "lesson", "subjects", "topic", "trivia", "looks", "setlist", "badges", "mom", "intro", "play", "duo", "prog", "ctopic"];
     if (known.indexOf(h) >= 0 && ui.screen !== h) {
       ui.screen = h;
       ui.toast = "";
@@ -1293,6 +1341,7 @@
   window.TourApp = {
     state: function () { return state; },
     problem: function () { return currentProblem(); },
-    quiz: function () { return ui.quiz; }
+    quiz: function () { return ui.quiz; },
+    cur: function () { return ui.cur; }
   };
 })();
