@@ -336,7 +336,7 @@
     if (act === "trivia") { openTrivia(state, ui, el.getAttribute("data-tag")); return true; }
     if (act === "stage-next" && ui.lesson) {
       if (ui.lesson.model && !ui.lesson.model.ok && ui.lesson.stage !== "discover" && ui.lesson.stage !== "translate") return true;
-      var concept = root.TourPath.byId(ui.lesson.id);
+      var concept = conceptById(ui.lesson.id);
       if (ui.lesson.model && ui.lesson.model.ok) {
         ensureMastery(state, concept.id).correct = (ensureMastery(state, concept.id).correct || 0) + 1;
         state.fans += 6;

@@ -1,5 +1,5 @@
 /* Saves the whole tour on the first visit. Later loads use this copy. */
-var CACHE = "charisse-tour-v7";
+var CACHE = "charisse-tour-v8";
 var ASSETS = [
   "./",
   "./index.html",
